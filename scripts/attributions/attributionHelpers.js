@@ -73,6 +73,17 @@ const staticPackages = {
     'license': 'MIT',
     'version': '2.5.0',
   },
+  // lexicon content bundled in tcResources/en/lexicons (DCS copies: test_org/en_uhl and test_org/en_ugl)
+  // uhl is generated from HebrewStrong.xml, which asks to credit the Open Scriptures Hebrew Bible Project
+  'Open Scriptures Hebrew Lexicon': {
+    'repository': 'https://github.com/openscriptures/HebrewLexicon',
+    'license': 'CC-BY-4.0',
+  },
+  // ugl content is Jeffrey Dodson's lexicon (all 5,408 entries match dodson.csv)
+  'Dodson Greek-English Lexicon': {
+    'repository': 'https://github.com/biblicalhumanities/Dodson-Greek-Lexicon',
+    'license': 'Public Domain',
+  },
 };
 
 // All font attributions are static and thus need to be listed here. These are the fonts loaded by

@@ -31,6 +31,14 @@
       "license": "MIT",
       "version": "2.5.0"
     },
+    "Open Scriptures Hebrew Lexicon": {
+      "repository": "https://github.com/openscriptures/HebrewLexicon",
+      "license": "CC-BY-4.0"
+    },
+    "Dodson Greek-English Lexicon": {
+      "repository": "https://github.com/biblicalhumanities/Dodson-Greek-Lexicon",
+      "license": "Public Domain"
+    },
     "@electron/remote": {
       "license": "MIT",
       "repository": "https://github.com/electron/remote",
