@@ -90,6 +90,9 @@ Tools communicate with the host app via a defined API documented in `API.md`.
 3. `electronite-packager` packages the combined output per platform.
 
 **Resources:** `tcResources/` holds Bible resources per language (en, el-x-koine, hbo, hi, and other gateway languages). `npm run minimal-resources` loads just en + original languages; `npm run update-resources` refreshes all.
+- Lexicons (`tcResources/en/lexicons/ugl` and `uhl`) are kept on DCS. To push changes, add the repo as a remote (`git remote add d43 https://<username>@git.door43.org/test_org/en_ugl.git`), commit, then `git push -u d43 <branch_name>`.
+  - Greek: https://git.door43.org/test_org/en_ugl. Its content is Jeffrey Dodson's public-domain Greek-English lexicon (https://github.com/biblicalhumanities/Dodson-Greek-Lexicon, `dodson.csv`): `brief` and `long` are its short and longer glosses (all 5,408 entries match, checked 2026-12-02).
+  - Hebrew: https://git.door43.org/test_org/en_uhl. Its source is https://github.com/unfoldingWord-dev/HebrewLexicon, which came from https://github.com/openscriptures/HebrewLexicon.
 
 **Localization:** `src/locale/` contains 25 language JSON files. `English-en_US.json` is the reference, and Crowdin is used for community translations. Each checking tool has its own locale folder at `src/tC_apps/<tool>/src/locale/`.
 
