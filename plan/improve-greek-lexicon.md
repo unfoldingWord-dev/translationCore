@@ -260,5 +260,8 @@ before and after (paired comparison); adopt only if it doesn't lower accuracy.
   - `getLatestVersionsAndOwners` (what `validateLexicons` uses) finds `v0.2_Door43-Catalog` for ugl
     and `v0.1_Door43-Catalog` for uhl.
   - `LexiconHelpers`, `ResourcesHelpers` and `MigrationActions` tests: 40 passed, 19 snapshots passed.
-  - Not yet checked: starting the app and seeing `v0.2` copied to
-    `~/translationCore/resources/en/lexicons/ugl/`. Not committed yet.
+  - In the app (2026-12-02, dev build): the startup log shows "Copied en lexicon from static lexicons
+    to user resources path." and the unzip of `…/ugl/v0.2_Door43-Catalog/contents.zip`. The user copy
+    has 5,408 entries (63 with `brief_modern` != `brief`); `v0` is still there beside it. A temporary
+    "TEST" in `long` of 4347 in the user's `v0.2` copy showed in the lexicon popup, so the popup
+    reads `v0.2`. The edit was reverted. Not committed yet.
