@@ -203,3 +203,62 @@ before and after (paired comparison); adopt only if it doesn't lower accuracy.
   `test_org/en_ugl`. README and manifest (`creator`, `description`, `modified`) name Dodson; entries
   3366 and 3383 fixed and now match `dodson.csv`. No version bump. The bundled `contents.zip` is not
   rebuilt yet; that waits for Step 5 and the version decision.
+- **Step 0 pushed; Hebrew credit (2026-12-02):** `dodson-source-and-fixes` (`3771c63`) pushed to
+  `test_org/en_ugl`. Also `credit-open-scriptures` (`effbdfa`) pushed to `test_org/en_uhl`: README and
+  manifest credit the Open Scriptures Hebrew Bible Project (CC BY 4.0). PRs not opened yet.
+- **Step 0.5 (2026-12-02): compare with existing glosses.**
+  - Sources:
+    - TBESG from https://github.com/STEPBible/STEPBible-Data (commit `5de0a47`, 2026-11-02),
+      `Lexicons/TBESG - …CC BY.txt`. License CC BY 4.0: credit Tyndale House and STEPBible.org and
+      link to STEPBible.github.io/STEPBible-Data. Per row: extended Strong's, Greek, part of speech
+      (`G:V`, `G:N-M`, …), a one-word Tyndale gloss, and an Abbott-Smith definition.
+    - `unfoldingWord/en_ugl` (shallow clone, last commit 2026-11-25), `#### Glosses:` lines per sense.
+  - **Coverage of our 5,408 entries:** TBESG has a gloss for all 5,408. UGL has a file for 5,364
+    and glosses for 5,301.
+  - **Dated-word regex** (about 60 dated words, `\w+eth` and similar) matched **89** briefs. Sample:
+    40 of those plus 10 random others (seed 42). By Claude's reading (not yet reviewed by the
+    author):
+    - About 24 of the 40 really need a change: e.g. smite, begotten, hither/thither/yonder, tarry,
+      wherefore, whence, raiment, alms, abide, behold, "suffer long", travail, "let" (= lease).
+    - About 16 were false hits or fine as they are: "Elisabeth" and "Seth" (matched `\w+eth`),
+      "suffer" meaning undergo, "let go", "let down", "reckon", "quick, swift".
+    - None of the 10 random others needed a change. That sample is too small to rule out dated
+      senses outside the regex.
+    - Estimate (inference): about 50-60 of the 89 hits need a change, plus an unknown smaller number
+      the regex misses. That's far below the "few hundred" first estimated.
+  - **TBESG gloss:** modern, but one sense only and in infinitive form ("to remain" for Dodson's "I
+    tarry, continue, stay"). Sometimes too narrow ("for" for 1355 "wherefore"; "slinger" for 1187).
+    Can't replace `brief` without breaking Decision 2 (keep the senses). Useful as a check, and its
+    part of speech identifies verbs (Decision 6 gap).
+  - **UGL glosses:** several senses, mostly modern, but they keep some of the same dated words
+    ("raiment", "begotten", "thither", "usury", "smite", "slay"). Not a ready replacement either.
+  - **Decision (proposed, for the author to confirm):** don't write the model script (Steps 1-3).
+    Edit the dated briefs by hand, about 90 entries, using the review CSV, which shows Dodson, TBESG
+    and UGL side by side. If the model is used at all, only to draft suggestions for those rows.
+    Steps 4-6 stay.
+  - Files (in gitignored `temp/lexicon-compare/`): `compare.py` (needs the clones in the session
+    scratchpad), `sample-50.csv` (the sample above), `dated-hits-89.csv` (all 89 hits, the review
+    list).
+- **Suggestions for review (2026-12-02):** `temp/lexicon-compare/review-89.csv`, built from
+  `suggestions.py`. 63 changed, 26 kept (each with a reason). Flagged for the author: theological
+  terms (313, 1080, 1084, 3439), sense count changed (2396, 2400, 3304, 4674), name spelling (1665),
+  and 5110 "usury" (kept). The `decision` column is for the author's accept, edit or reject.
+- **Review done (2026-12-02):** the author accepted all 89 rows as suggested, flagged ones included.
+- **Applied (2026-12-02):** commit `0abc160` on branch `add-brief-modern` of `test_org/en_ugl` (based
+  on `dodson-source-and-fixes`), not pushed yet. All 5,408 entries now have `brief_modern` (key order
+  `brief`, `brief_modern`, `long`; same JSON formatting; each file +1 line). 63 differ from `brief`.
+  Checked: `brief` and `long` match `dodson.csv` in all 5,408. Manifest `version` and
+  `source.version` are now `0.2`, and the README describes the fields. Next: build
+  `tcResources/en/lexicons/ugl/v0.2_Door43-Catalog/contents.zip` (decide whether to remove `v0`).
+- **Merged on DCS (2026-12-02):** en_ugl PRs #4 (Dodson source) and #5 (`brief_modern`), master
+  `f84fec2`; en_uhl PR #4 (Open Scriptures credit).
+- **Step 5 packaged (2026-12-02):** built `tcResources/en/lexicons/ugl/v0.2_Door43-Catalog/contents.zip`
+  from en_ugl master `f84fec2` (`ugl/v0/content`): a `content/` folder entry plus 5,408
+  `content/<n>.json`, 1,015,845 bytes. Removed `v0_Door43-Catalog` (`git rm`). Checks:
+  - Extracted with `adm-zip`, the extractor `extractZippedResourceContent` uses: identical to DCS
+    master (`diff -r`), 63 entries with `brief_modern` != `brief`.
+  - `getLatestVersionsAndOwners` (what `validateLexicons` uses) finds `v0.2_Door43-Catalog` for ugl
+    and `v0.1_Door43-Catalog` for uhl.
+  - `LexiconHelpers`, `ResourcesHelpers` and `MigrationActions` tests: 40 passed, 19 snapshots passed.
+  - Not yet checked: starting the app and seeing `v0.2` copied to
+    `~/translationCore/resources/en/lexicons/ugl/`. Not committed yet.

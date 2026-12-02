@@ -77,7 +77,7 @@ const staticPackages = {
   // uhl is generated from HebrewStrong.xml, which asks to credit the Open Scriptures Hebrew Bible Project
   'Open Scriptures Hebrew Lexicon': {
     'repository': 'https://github.com/openscriptures/HebrewLexicon',
-    'license': 'CC-BY-4.0',
+    'license': 'CC BY 4.0 – Open Scriptures Hebrew Bible Project',
   },
   // ugl content is Jeffrey Dodson's lexicon (all 5,408 entries match dodson.csv)
   'Dodson Greek-English Lexicon': {

@@ -1,0 +1,1175 @@
+ ▐▛███▛█   Claude Code v2.1.333
+▝▜██████▀  Opus 5.5 · Claude Team
+ ▝▝   ▝▝   ~/Development/Electron/translationCore
+
+
+❯ revert git changes due to file permissions changes                            
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Only the wordAlignment (177 files) and translationNotes (1 file) submodules
+  have changes that are purely file mode changes, 644 → 755. I'll set those
+  files back to their committed modes.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I put the permissions back on all 178 files. The wordAlignment and
+  translationNotes submodules now show no changes, so translationNotes is gone
+  from git status.
+
+  - wordAlignment: 177 files had changed from 644 to 755. They're back to 644.
+    Nothing else in them had changed.
+  - translationNotes: 1 file had the same change and is back to 644.
+
+  I didn't touch these, because none of them are permission changes:
+  - package.json and package-lock.json: these have real content edits.
+  - translationWords and wordAlignment: each submodule is checked out at a
+    different commit from the one the main repo records (translationWords at
+    b74187a, wordAlignment at 2d8b2f2). Commit them if that's what you want, or
+    run git submodule update to go back to the recorded commits.
+  - tcResources.orig/: this folder isn't tracked by git.
+
+  If the permissions keep flipping, maybe from a copy tool or a shared drive,
+  you can run git config core.fileMode false inside each submodule. Git will
+  then ignore permission changes there.
+
+✻ Brewed for 23s · done Tuesday 9:24 AM
+
+❯ add location the lexicons are stored on DCS from                              
+      Greek: https://git.door43.org/test_org/en_ugl                             
+          ○ Add remote:                                                         
+              git remote add d43                                                
+  https://photonomad0@git.door43.org/test_org/en_ugl.git                        
+          ○ Commit changes and then…                                            
+              git push -u d43 <branch_name>                                     
+                                                                                
+      Hebrew: https://git.door43.org/test_org/en_uhl                            
+          ○ Add remote:                                                         
+              git remote add d43                                                
+  https://photonomad0@git.door43.org/test_org/en_uhl.git                        
+          ○ Commit changes and then…                                            
+  git push -u d43 <branch_name>                                                 
+  ⎿  4 skills available
+
+  Searched for 2 patterns, ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 3 lines
+      90  3. `electronite-packager` packages the combined output per plat
+          form.
+      91 
+      92  **Resources:** `tcResources/` holds Bible resources per languag
+          e (en, el-x-koine, hbo, hi, and other gateway languages). `npm
+          run minimal-resources` loads just en + original languages; `npm
+           run update-resources` refreshes all.
+      93 +- Lexicons (`tcResources/en/lexicons/ugl` and `uhl`) are kept o
+         +n DCS. To push changes, add the repo as a remote (`git remote a
+         +dd d43 https://<username>@git.door43.org/test_org/en_ugl.git`),
+         + commit, then `git push -u d43 <branch_name>`.                 
+      94 +  - Greek: https://git.door43.org/test_org/en_ugl              
+      95 +  - Hebrew: https://git.door43.org/test_org/en_uhl             
+      96 
+      97  **Localization:** `src/locale/` contains 25 language JSON files
+          . `English-en_US.json` is the reference, and Crowdin is used fo
+          r community translations. Each checking tool has its own locale
+           folder at `src/tC_apps/<tool>/src/locale/`.
+      98 
+
+⏺ I added the lexicon locations to the Resources section of CLAUDE.md:92:
+
+  - Lexicons (`tcResources/en/lexicons/ugl` and `uhl`) are kept on DCS. To push
+  changes, add the repo as a remote (`git remote add d43
+  https://<username>@git.door43.org/test_org/en_ugl.git`), commit, then `git
+  push -u d43 <branch_name>`.
+    - Greek: https://git.door43.org/test_org/en_ugl
+    - Hebrew: https://git.door43.org/test_org/en_uhl
+
+  I made two small changes from what you pasted:
+  - Username: CLAUDE.md is committed to the repo, so I put <username> in place
+    of photonomad0 in the remote URL. If you want your own handle there, I can
+    put it back.
+  - One set of git steps: your notes repeated the remote and push steps for each
+    language. I wrote them once with the Greek URL, and the Hebrew one is the
+    same with en_uhl.git.
+
+  I haven't committed the change.
+
+✻ Churned for 15s · done 10:49 AM
+
+❯ add that hebrew source repo is: Hebrew Lexicon here:                          
+  https://github.com/unfoldingWord-dev/HebrewLexicon                            
+  Originally from: https://github.com/openscriptures/HebrewLexicon              
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line, removed 1 line
+      92  **Resources:** `tcResources/` holds Bible resources per languag
+          e (en, el-x-koine, hbo, hi, and other gateway languages). `npm
+          run minimal-resources` loads just en + original languages; `npm
+           run update-resources` refreshes all.
+      93  - Lexicons (`tcResources/en/lexicons/ugl` and `uhl`) are kept o
+          n DCS. To push changes, add the repo as a remote (`git remote a
+          dd d43 https://<username>@git.door43.org/test_org/en_ugl.git`),
+           commit, then `git push -u d43 <branch_name>`.
+      94    - Greek: https://git.door43.org/test_org/en_ugl
+      95 -  - Hebrew: https://git.door43.org/test_org/en_uhl             
+      95 +  - Hebrew: https://git.door43.org/test_org/en_uhl. Its source 
+         +is https://github.com/unfoldingWord-dev/HebrewLexicon, which ca
+         +me from https://github.com/openscriptures/HebrewLexicon.       
+      96 
+      97  **Localization:** `src/locale/` contains 25 language JSON files
+          . `English-en_US.json` is the reference, and Crowdin is used fo
+          r community translations. Each checking tool has its own locale
+           folder at `src/tC_apps/<tool>/src/locale/`.
+      98 
+
+⏺ I added the Hebrew lexicon's source repos to the Hebrew line in CLAUDE.md:
+
+    - Hebrew: https://git.door43.org/test_org/en_uhl. Its source is
+  https://github.com/unfoldingWord-dev/HebrewLexicon, which came from
+  https://github.com/openscriptures/HebrewLexicon.
+
+  I haven't committed the change.
+
+✻ Cogitated for 4s · done 10:53 AM
+
+❯ add note that we are not sure where  the English Greek Lexicon came from - it 
+  is not same as strongs concordance.                                           
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line, removed 1 line
+      91 
+      92  **Resources:** `tcResources/` holds Bible resources per languag
+          e (en, el-x-koine, hbo, hi, and other gateway languages). `npm
+          run minimal-resources` loads just en + original languages; `npm
+           run update-resources` refreshes all.
+      93  - Lexicons (`tcResources/en/lexicons/ugl` and `uhl`) are kept o
+          n DCS. To push changes, add the repo as a remote (`git remote a
+          dd d43 https://<username>@git.door43.org/test_org/en_ugl.git`),
+           commit, then `git push -u d43 <branch_name>`.
+      94 -  - Greek: https://git.door43.org/test_org/en_ugl              
+      94 +  - Greek: https://git.door43.org/test_org/en_ugl. Where this E
+         +nglish Greek lexicon came from is unknown. It isn't the same as
+         + Strong's Concordance.                                         
+      95    - Hebrew: https://git.door43.org/test_org/en_uhl. Its source
+          is https://github.com/unfoldingWord-dev/HebrewLexicon, which ca
+          me from https://github.com/openscriptures/HebrewLexicon.
+      96 
+      97  **Localization:** `src/locale/` contains 25 language JSON files
+          . `English-en_US.json` is the reference, and Crowdin is used fo
+          r community translations. Each checking tool has its own locale
+           folder at `src/tC_apps/<tool>/src/locale/`.
+
+⏺ I added the note to the Greek line in CLAUDE.md:
+
+    - Greek: https://git.door43.org/test_org/en_ugl. Where this English Greek
+  lexicon came from is unknown. It isn't the same as Strong's Concordance.
+
+  I haven't committed the change.
+
+✻ Cogitated for 3s · done 11:13 AM
+
+❯ what is next step                                                             
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+⏺ The next step is to compare our bundled Greek lexicon with the copy on DCS
+  (test_org/en_ugl), before writing any code.
+
+  plan/improve-greek-lexicon.md is a draft and nothing in it has been run yet.
+  One of its risks is still unchecked: "Door43's current en_ugl may already
+  differ from this 2019 copy." Now that we know where the lexicons live on DCS,
+  we can check it. The answer affects the plan in two ways:
+
+  1. Which copy to edit. If DCS has newer content, the script should start from
+     DCS, not from our 2019 contents.zip. Otherwise we'd modernize stale
+     entries.
+  2. Where the results go. The plan only writes a new
+     tcResources/.../v0.1_Door43-Catalog/contents.zip. Since the source lives on
+     DCS, it probably makes more sense to commit brief_modern to en_ugl on a
+     branch and push with the d43 remote. The bundled zip would then be rebuilt
+     from DCS, like any other resource.
+
+  After that, the plan needs your answers before Step 1 (writing
+  scripts/lexicons/modernizeBriefs.js):
+  - Decision 1: should every entry get brief_modern, or only the ones that
+    change?
+  - Should the new version be named v0.1_Door43-Catalog, with v0 removed
+    afterwards?
+  - Should we do the Hebrew lexicon next, and should the es-419 translation wait
+    for this?
+
+  Other things still pending that aren't part of this work:
+  - The CLAUDE.md edits, plan/improve-greek-lexicon.md, and the translationWords
+    and wordAlignment submodule commit changes are not committed.
+  - package.json points checking-tool-wrapper and tc-ui-toolkit to local .tgz
+    files. Note that tc-ui-toolkit moved back from beta.179 to beta.177. Is that
+    intended?
+  - wordAlignment is checked out on develop, 1 commit ahead of origin, not on
+    the feature branch.
+
+  Should I clone en_ugl into the scratchpad, compare it with the bundled zip,
+  and add the result and the DCS location to the plan?
+
+✻ Sautéed for 16s · done 11:14 AM
+
+❯ yes, compare with DCS en_ugl                                                  
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ The content is identical. I'll also check whether en_ugl exists anywhere
+  besides test_org, since the bundled folder is named Door43-Catalog.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ There's an active unfoldingWord/en_ugl repo, updated 2026-11-25, and many
+  people have forks of it. I'll check how it's laid out.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ This might show where the bundled lexicon came from. I'll compare a few
+  entries.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The bundled entry looks like the public-domain Dodson Greek-English Lexicon,
+  which is a guess, so I'll verify it against the Dodson source next. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Found a match. Now I'll compare every entry with the Dodson data.
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ 986 entries didn't match, probably because Dodson pads its Strong's numbers
+  with zeros ("0729" vs "729"). I'll compare by number and run again.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 5,408 entries match the Dodson lexicon. I'll check what the Dodson README
+  says about its sources before updating the docs.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The source is confirmed. I'll update CLAUDE.md (it currently says the source
+  is unknown) and the plan.
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line, removed 1 line
+      91 
+      92  **Resources:** `tcResources/` holds Bible resources per languag
+          e (en, el-x-koine, hbo, hi, and other gateway languages). `npm
+          run minimal-resources` loads just en + original languages; `npm
+           run update-resources` refreshes all.
+      93  - Lexicons (`tcResources/en/lexicons/ugl` and `uhl`) are kept o
+          n DCS. To push changes, add the repo as a remote (`git remote a
+          dd d43 https://<username>@git.door43.org/test_org/en_ugl.git`),
+           commit, then `git push -u d43 <branch_name>`.
+      94 -  - Greek: https://git.door43.org/test_org/en_ugl. Where this E
+         -nglish Greek lexicon came from is unknown. It isn't the same as
+         - Strong's Concordance.                                         
+      94 +  - Greek: https://git.door43.org/test_org/en_ugl. Its content 
+         +is Jeffrey Dodson's public-domain Greek-English lexicon (https:
+         +//github.com/biblicalhumanities/Dodson-Greek-Lexicon, `dodson.c
+         +sv`): `brief` and `long` are its short and longer glosses (all 
+         +5,408 entries match, checked 2026-12-02). It isn't Strong's Con
+         +cordance, and it isn't `unfoldingWord/en_ugl`, the separate Abb
+         +ott-Smith-based unfoldingWord Greek Lexicon in Markdown.       
+      95    - Hebrew: https://git.door43.org/test_org/en_uhl. Its source
+          is https://github.com/unfoldingWord-dev/HebrewLexicon, which ca
+          me from https://github.com/openscriptures/HebrewLexicon.
+      96 
+      97  **Localization:** `src/locale/` contains 25 language JSON files
+          . `English-en_US.json` is the reference, and Crowdin is used fo
+          r community translations. Each checking tool has its own locale
+           folder at `src/tC_apps/<tool>/src/locale/`.
+
+⏺ Update(plan/improve-greek-lexicon.md)
+  ⎿  Added 3 lines, removed 3 lines
+       2 
+       3  Started 2026-12-02 on branch `feature-mcleanb-add-suggestions-s
+          upport`. Status: draft, nothing run yet.
+       4 
+       5 -Lexicon: `tcResources/en/lexicons/ugl/v0_Door43-Catalog/content
+         -s.zip` (unfoldingWord Greek Lexicon,                           
+       6 -"UGL"). This plan covers one problem at a time; problem 1 is be
+         -low. Later problems get their own                              
+       7 -sections.                                                      
+       5 +Lexicon: `tcResources/en/lexicons/ugl/v0_Door43-Catalog/content
+         +s.zip` (resource id `ugl`, but the                             
+       6 +content is Dodson's lexicon, not the unfoldingWord Greek Lexico
+         +n; see "Source and DCS" below). This                           
+       7 +plan covers one problem at a time; problem 1 is below. Later pr
+         +oblems get their own sections.                                 
+       8 
+       9  ## 1. What we have
+      10 
+
+⏺ Update(plan/improve-greek-lexicon.md)
+  ⎿  Added 22 lines
+      24 
+      25  `brief` is not shown in translationCore's UI, so its main effec
+          t today is on AI suggestions.
+      26 
+      27 +### Source and DCS (checked 2026-12-02)                        
+      28 +                                                               
+      29 +- **Source: Jeffrey Dodson's Greek-English lexicon (public doma
+         +in).** Compared all 5,408 entries                              
+      30 +  with `dodson.csv` from https://github.com/biblicalhumanities/
+         +Dodson-Greek-Lexicon (commit                                   
+      31 +  `74f7035`, 2018-01-11), by Strong's number: 5,408 of 5,408 `b
+         +rief` match its short gloss exactly,                           
+      32 +  and 5,406 `long` match its longer gloss. The other 2 are an e
+         +ncoding bug in our copy (below).                               
+      33 +  Dodson has no other numbers, so the coverage is the same. Dod
+         +son's verbs are first person                                   
+      34 +  ("I say"), which explains the style of `brief`.              
+      35 +- **DCS copy: https://git.door43.org/test_org/en_ugl**, files i
+         +n `ugl/v0/content/<n>.json`. Its                               
+      36 +  5,408 files are byte-for-byte the same as our `contents.zip`.
+         + Its 10 commits (2021-08-25 to                                 
+      37 +  2021-09-14) only added the files, moved them into `v0/` and e
+         +dited `manifest.yaml` and `README.md`.                         
+      38 +  No entry has changed since. So the "upstream drift" risk is r
+         +esolved: no drift.                                             
+      39 +- **Manifest on DCS:** `version: '0.1'`, `rights: 'CC BY-SA 4.0
+         +'`, and the README says "source ?".                            
+      40 +  Dodson is public domain, so the manifest and README should na
+         +me Dodson as the source. Whether to                            
+      41 +  keep CC BY-SA for our changes is the author's call.          
+      42 +- **Not the same as `unfoldingWord/en_ugl`.** That's the unfold
+         +ingWord® Greek Lexicon, an active,                             
+      43 +  separate project (last commit 2026-11-25, many editor forks):
+         + Markdown entries in                                           
+      44 +  `content/G<nnnnn>/01.md`, based on Abbott-Smith (1922), 6,304
+         + entries. It has no `brief`/`long`                             
+      45 +  JSON. It's a possible later source for better glosses, but is
+         + out of scope here.                                            
+      46 +- **Encoding bug:** entries 3366 and 3383 have `neitherâ\x80¦no
+         +r` (a UTF-8 ellipsis decoded twice)                            
+      47 +  in `long`, where Dodson has `neither...nor`. Fix these two in
+         + the same change.                                              
+      48 +                                                               
+      49  ## 2. Problem 1: `brief` uses dated English
+      50 
+      51  **Claim to check.** `brief` is said to be in King James English
+          .
+
+⏺ Update(plan/improve-greek-lexicon.md)
+  ⎿  Added 5 lines, removed 1 line
+      127    "change only what's dated", the sense-count check, and revie
+           w of every change.
+      128  - **Theological terms:** words like "justify", "propitiation",
+            "grace" are standard, not dated.
+      129    The prompt says to keep standard theological vocabulary.
+      130 -- **Upstream drift:** Door43's current `en_ugl` may already di
+          -ffer from this 2019 copy. Not checked.                        
+      130 +- **Upstream drift:** resolved 2026-12-02. `test_org/en_ugl` i
+          +s identical to our copy (see "Source                          
+      131 +  and DCS").                                                  
+      132 +- **Version name:** the DCS manifest already says `version: '0
+          +.1'` for the unchanged content, so the                        
+      133 +  `v0.1` in Decision 4 would clash with it. Pick the next vers
+          +ion (e.g. `0.2`) and change the manifest                      
+      134 +  to match.                                                   
+      135  - **Other readers:** anything that reads the lexicon with a st
+           rict schema would see a new field.
+      136    None found in this repo, tc-ui-toolkit or checking-tool-wrap
+           per (searched 2026-12-02).
+      137 
+
+⏺ Update(plan/improve-greek-lexicon.md)
+  ⎿  Added 2 lines
+      143     from Strong's)?
+      144  4. Should the es-419 translation (started 2026-12-01, not run)
+            wait for this and translate from
+      145     `brief_modern` instead of `brief`?
+      146 +5. Should the changes go to `test_org/en_ugl` first (on a bran
+          +ch, pushed with the `d43` remote), with                       
+      147 +   the bundled zip built from there? That would keep DCS as th
+          +e source of truth.                                            
+      148 
+      149  ## Results
+      150 
+
+⏺ Our bundled Greek lexicon is identical to the copy on DCS, and I also found
+  where it came from: it's Jeffrey Dodson's public-domain Greek-English lexicon.
+
+  DCS (test_org/en_ugl)
+  - All 5,408 files in ugl/v0/content/ are byte-for-byte the same as our
+    contents.zip.
+  - The repo's 10 commits (Aug–Sep 2021) only added and moved the files and
+    edited manifest.yaml and README.md. No entry has been edited, so the content
+    hasn't drifted.
+
+  Source: Dodson
+  - I compared every entry with dodson.csv from
+    https://github.com/biblicalhumanities/Dodson-Greek-Lexicon. All 5,408 brief
+    values match its short gloss exactly, and 5,406 long values match its longer
+    gloss. Both lexicons cover the same 5,408 Strong's numbers.
+  - Dodson writes verbs in the first person ("I say"), which explains the style
+    of brief.
+  - So your earlier note was right that it isn't Strong's.
+
+  Other findings
+  - Encoding bug: in entries 3366 and 3383, long has neitherâ¦nor where Dodson
+    has neither...nor (an ellipsis whose encoding got garbled). These two should
+    be fixed along with the planned change.
+  - Missing source info: the DCS manifest says rights: CC BY-SA 4.0, version: 
+    '0.1', and the README says "source ?". Both should name Dodson.
+  - Version clash: the plan's new folder name v0.1 clashes with the manifest's
+    existing version 0.1, so the new version should be the next number, e.g.
+    0.2.
+  - unfoldingWord/en_ugl is a different lexicon. It's the unfoldingWord® Greek
+    Lexicon, still active (last commit 2026-11-25): Markdown entries based on
+    Abbott-Smith (1922), 6,304 entries, no brief/long. It's a possible later
+    source for better glosses, but it isn't what we ship.
+
+  Files updated
+  - CLAUDE.md: the Greek line said the source was unknown. It now names Dodson
+    and says it isn't unfoldingWord/en_ugl.
+  - plan/improve-greek-lexicon.md:
+    - Removed "unfoldingWord Greek Lexicon" as the name of our copy.
+    - Added a "Source and DCS" section with the results above.
+    - Marked the upstream-drift risk as resolved.
+    - Added the version clash as a risk.
+    - Added open question 5: should the changes go to test_org/en_ugl on a
+      branch first, with the bundled zip built from there?
+
+  The cloned repos are in /private/tmp/claude-509/-Users-blm0-Development-Electr
+  on-translationCore/88e31dcd-b281-4077-8a79-1d68821ea431/scratchpad/. I haven't
+  committed anything.
+
+  The next step is your answers to the plan's open questions (especially 1, 2
+  and 5). After that I can write the modernizeBriefs.js script and run the
+  150-entry pilot.
+
+✻ Crunched for 1m 39s · done 11:18 AM
+
+❯ also add this link for en_ugl: https://git.door43.org/unfoldingWord/en_ugl    
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line, removed 1 line
+      91 
+      92  **Resources:** `tcResources/` holds Bible resources per languag
+          e (en, el-x-koine, hbo, hi, and other gateway languages). `npm
+          run minimal-resources` loads just en + original languages; `npm
+           run update-resources` refreshes all.
+      93  - Lexicons (`tcResources/en/lexicons/ugl` and `uhl`) are kept o
+          n DCS. To push changes, add the repo as a remote (`git remote a
+          dd d43 https://<username>@git.door43.org/test_org/en_ugl.git`),
+           commit, then `git push -u d43 <branch_name>`.
+      94 -  - Greek: https://git.door43.org/test_org/en_ugl. Its content 
+         -is Jeffrey Dodson's public-domain Greek-English lexicon (https:
+         -//github.com/biblicalhumanities/Dodson-Greek-Lexicon, `dodson.c
+         -sv`): `brief` and `long` are its short and longer glosses (all 
+         -5,408 entries match, checked 2026-12-02). It isn't Strong's Con
+         -cordance, and it isn't `unfoldingWord/en_ugl`, the separate Abb
+         -ott-Smith-based unfoldingWord Greek Lexicon in Markdown.       
+      94 +  - Greek: https://git.door43.org/test_org/en_ugl. Its content 
+         +is Jeffrey Dodson's public-domain Greek-English lexicon (https:
+         +//github.com/biblicalhumanities/Dodson-Greek-Lexicon, `dodson.c
+         +sv`): `brief` and `long` are its short and longer glosses (all 
+         +5,408 entries match, checked 2026-12-02). It isn't Strong's Con
+         +cordance, and it isn't `unfoldingWord/en_ugl` (https://git.door
+         +43.org/unfoldingWord/en_ugl), the separate Abbott-Smith-based u
+         +nfoldingWord Greek Lexicon in Markdown.                        
+      95    - Hebrew: https://git.door43.org/test_org/en_uhl. Its source
+          is https://github.com/unfoldingWord-dev/HebrewLexicon, which ca
+          me from https://github.com/openscriptures/HebrewLexicon.
+      96 
+      97  **Localization:** `src/locale/` contains 25 language JSON files
+          . `English-en_US.json` is the reference, and Crowdin is used fo
+          r community translations. Each checking tool has its own locale
+           folder at `src/tC_apps/<tool>/src/locale/`.
+
+⏺ Update(plan/improve-greek-lexicon.md)
+  ⎿  Added 1 line, removed 1 line
+      39  - **Manifest on DCS:** `version: '0.1'`, `rights: 'CC BY-SA 4.0
+          '`, and the README says "source ?".
+      40    Dodson is public domain, so the manifest and README should na
+          me Dodson as the source. Whether to
+      41    keep CC BY-SA for our changes is the author's call.
+      42 -- **Not the same as `unfoldingWord/en_ugl`.** That's the unfold
+         -ingWord® Greek Lexicon, an active,                             
+      42 +- **Not the same as `unfoldingWord/en_ugl`** (https://git.door4
+         +3.org/unfoldingWord/en_ugl). That's the unfoldingWord® Greek Le
+         +xicon, an active,                                              
+      43    separate project (last commit 2026-11-25, many editor forks):
+           Markdown entries in
+      44    `content/G<nnnnn>/01.md`, based on Abbott-Smith (1922), 6,304
+           entries. It has no `brief`/`long`
+      45    JSON. It's a possible later source for better glosses, but is
+           out of scope here.
+
+⏺ I added the link https://git.door43.org/unfoldingWord/en_ugl in two places:
+
+  - CLAUDE.md: on the Greek line, where it says our lexicon isn't the
+    unfoldingWord® Greek Lexicon.
+  - plan/improve-greek-lexicon.md: in the "Not the same as unfoldingWord/en_ugl"
+    item of the "Source and DCS" section.
+
+  I haven't committed anything.
+
+✻ Worked for 6s · done 11:33 AM
+
+❯ what is next step                                                             
+
+⏺ The next step is to settle the plan's open decisions, because the script and
+  the pilot run depend on them.
+
+⏺ Declined to answer Claude's questions:
+  ⎿  · Greek lexicon plan, Decision 1: which entries should get the new 
+     `brief_modern` field (a modern-English version of the `brief` gloss)? 
+     (Every entry (Recommended) / Only changed entries)
+     · Where should the modernized Greek lexicon be committed first? (DCS first 
+     (Recommended) / Bundled zip only)
+     · What version number should the changed Greek lexicon get? (The DCS 
+     manifest already says 0.1 for the current, unchanged content.) (0.2, remove
+     v0 (Recommended) / 0.2, keep v0)
+     · Should the Dodson source and the fix for the two garbled entries (3366 
+     and 3383) go in now, as their own commit before the modernization? (Yes, 
+     separately (Recommended) / Bundle with modernization)
+
+❯ does this information about the source of the en_ugl change the plan: Its     
+  content is Jeffrey Dodson's public-domain Greek-English lexicon               
+  (https://github.com/biblicalhumanities/Dodson-Greek-Lexicon, dodson.csv):     
+  brief and long are its short and longer glosses                               
+  ⎿  ⧉ Selected 1 lines from CLAUDE.md in IntelliJ IDEA
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Yes, but it changes how we treat the data more than the steps. The
+  modernization itself still makes sense. Here's what it changes and what it
+  doesn't.
+
+  What changes
+
+  1. The premise is weaker. The plan was based on "brief is in King James
+     English." Dodson is a modern public-domain glossary, not a KJV-era work.
+     That fits the scan, where most briefs are already plain English and about
+     107 matched the dated-word regex. The real problem is a few hundred entries
+     with dated words, not the whole lexicon. That supports keeping the "change
+     only what's dated" rule and the pilot gate, and it makes it more likely
+     the pilot shows the job is small.
+  2. There's no active upstream to stay in sync with. The Dodson repo has a
+     single commit (74f7035, 2018-01-11, "Normalized to NFKC") and nothing
+     since. Our edits will be a permanent fork, so DCS test_org/en_ugl becomes
+     the real source and should be edited first. That supports open question 5.
+     Offering corrections back to biblicalhumanities is optional.
+  3. License is not a blocker. Dodson is public domain, so we can change it
+     freely. The DCS manifest's CC BY-SA 4.0 is a license we chose, not one we
+     inherited. The README and manifest should name Dodson as the source,
+     replacing "source ?".
+  4. We have a clean reference copy. dodson.csv can serve as the "original" for
+     the Step 5 check that brief and long are unchanged. It also gives the right
+     text for the two entries garbled in our copy (3366, 3383), so that fix is
+     a small, separate commit that doesn't need a model.
+  5. An alternative to rewriting with an LLM is worth a look first. Since brief
+     is just a short gloss keyed by Strong's number, an existing openly licensed
+     modern gloss list could replace or check it, possibly more reliably than
+     model rewrites. Candidates:
+     - the glosses in unfoldingWord/en_ugl. Many of its 6,304 entries are only
+       partly filled in, like the one I opened (status Needs2ndReview, empty
+       definition).
+     - STEPBible's brief Greek lexicon. I haven't checked it: I'm going from
+       memory that it exists, has modern glosses keyed by Strong's and an open
+       license.
+
+     This could be a short comparison before Step 1. It may also be enough to
+     use them only to check the model's output.
+
+  What stays the same
+  - Who reads which field, the brief_modern approach, the model choice, the
+    pilot gate, and the new version folder.
+  - Dodson has no part-of-speech data either. The README mentions it, but
+    neither dodson.csv nor dodson.xml has it. So the "keep 'I' on verbs" check
+    still has to infer verbs from the "I …" form.
+
+  I'd suggest two steps next:
+  1. A small DCS commit: name Dodson as the source and fix entries 3366
+     and 3383.
+  2. A quick comparison of 50 dated briefs against unfoldingWord/en_ugl and
+     STEPBible, to decide whether to rewrite with the model or use existing
+     glosses.
+
+  Should I add these points to the plan?
+
+✻ Cogitated for 23s · done 12:10 PM
+
+❯ yes, add to the plan                                                          
+
+⏺ Update(plan/improve-greek-lexicon.md)
+  ⎿  Added 34 lines, removed 1 line
+      44    `content/G<nnnnn>/01.md`, based on Abbott-Smith (1922), 6,304
+           entries. It has no `brief`/`long`
+      45    JSON. It's a possible later source for better glosses, but is
+           out of scope here.
+      46  - **Encoding bug:** entries 3366 and 3383 have `neitherâ\x80¦no
+          r` (a UTF-8 ellipsis decoded twice)
+      47 -  in `long`, where Dodson has `neither...nor`. Fix these two in
+         - the same change.                                              
+      47 +  in `long`, where Dodson has `neither...nor`. Fix these two in
+         + a separate commit (Step 0).                                   
+      48 
+      49 +### What the Dodson source changes in this plan                
+      50 +                                                               
+      51 +1. **The premise is weaker.** Problem 1 assumed `brief` is in K
+         +ing James English. Dodson is a modern                          
+      52 +   public-domain glossary, not a KJV-era work. That fits the sc
+         +an: most briefs are plain English,                             
+      53 +   and about 107 matched the dated-word regex. Expect a few hun
+         +dred changes, not a rewrite. This                              
+      54 +   supports Decision 2 ("change only what's dated") and the pil
+         +ot gate. The pilot may show the job                            
+      55 +   is small enough to do by hand.                              
+      56 +2. **No active upstream.** The Dodson repo has one commit (`74f
+         +7035`, 2018-01-11, "Normalized to                              
+      57 +   NFKC") and nothing since. Our edits are a permanent fork, so
+         + `test_org/en_ugl` on DCS becomes                              
+      58 +   the source of truth and should be edited first (open questio
+         +n 5). Offering fixes back to                                   
+      59 +   `biblicalhumanities` is optional.                           
+      60 +3. **License is not a blocker.** Dodson is public domain, so we
+         + can change it freely. The DCS                                 
+      61 +   manifest's `CC BY-SA 4.0` is our choice, not inherited. The 
+         +README and manifest should name                                
+      62 +   Dodson as the source.                                       
+      63 +4. **We have a clean reference copy.** `dodson.csv` is the orig
+         +inal for the Step 5 check that                                 
+      64 +   `brief` and `long` are unchanged, and gives the right text f
+         +or entries 3366 and 3383.                                      
+      65 +5. **Existing modern glosses are an alternative to model rewrit
+         +es.** `brief` is a short gloss keyed                           
+      66 +   by Strong's number, so an openly licensed modern gloss list 
+         +could replace or check it, maybe                               
+      67 +   more reliably than a model. Candidates:                     
+      68 +   - `unfoldingWord/en_ugl` glosses. Many of its 6,304 entries 
+         +are only partly filled in (the one                             
+      69 +     opened, G26040, is `Needs2ndReview` with an empty definiti
+         +on).                                                           
+      70 +   - STEPBible's brief Greek lexicon (TBESG). **Not checked:** 
+         +that it exists, is keyed by Strong's,                          
+      71 +     has modern glosses and an open license is from memory.    
+      72 +                                                               
+      73 +   Step 0.5 compares them before any script is written. Even if
+         + the model does the rewrites, these                            
+      74 +   could serve as a check on its output.                       
+      75 +6. **No part-of-speech data.** The Dodson README mentions parts
+         + of speech, but neither                                        
+      76 +   `dodson.csv` (columns: Strong's, GK, Greek word, brief, long
+         +er) nor `dodson.xml` has them. The                             
+      77 +   "keep 'I' on verbs" check still has to infer verbs from the 
+         +"I …" form.                                                    
+      78 +                                                               
+      79 +Unchanged: who reads which field, the `brief_modern` approach, 
+         +the model choice, the pilot gate and                           
+      80 +the new version folder.                                        
+      81 +                                                               
+      82  ## 2. Problem 1: `brief` uses dated English
+      83 
+      84  **Claim to check.** `brief` is said to be in King James English
+          .
+
+⏺ Update(plan/improve-greek-lexicon.md)
+  ⎿  Added 16 lines
+      118 
+      119  ### Steps
+      120 
+      121 +**Step 0. Quick fixes on DCS (separate commit).** In `test_org
+          +/en_ugl`, on a branch pushed with the                         
+      122 +`d43` remote:                                                 
+      123 +- Name Dodson as the source in `README.md` (replace "source ?"
+          +) and `manifest.yaml`, with the link                          
+      124 +  to https://github.com/biblicalhumanities/Dodson-Greek-Lexico
+          +n.                                                            
+      125 +- Fix `long` in entries 3366 and 3383 to `neither...nor`, as i
+          +n Dodson.                                                     
+      126 +- Then rebuild the bundled `contents.zip` from DCS. This needs
+          + a version bump to reach installed                            
+      127 +  copies (see Decision 4), so it may be better to ship with St
+          +ep 5.                                                         
+      128 +                                                              
+      129 +**Step 0.5. Compare existing modern glosses (gate).** Take abo
+          +ut 50 briefs: dated ones from the                             
+      130 +regex hits plus a few normal ones. Look up each in `unfoldingW
+          +ord/en_ugl` and STEPBible's TBESG                             
+      131 +(check first that TBESG exists, is keyed by Strong's and what 
+          +its license is). Record for each                              
+      132 +source: coverage, whether its gloss is modern and accurate, an
+          +d the license. Decide:                                        
+      133 +- **Use existing glosses** for `brief_modern`, with the model 
+          +only for gaps, or                                             
+      134 +- **Use the model** as planned in Steps 1-4, and use a source 
+          +with good coverage as a check, or                             
+      135 +- **Do it by hand** if the dated entries are few enough.      
+      136 +                                                              
+      137  **Step 1. Script.** `scripts/lexicons/modernizeBriefs.js` (Nod
+           e, like the other scripts):
+      138  - Reads entries straight from `contents.zip`; writes each resu
+           lt to a work folder, one file per
+      139    entry, and skips entries already done, so an interrupted run
+            resumes.
+
+⏺ Update(plan/improve-greek-lexicon.md)  ⎿  Added 3 lines, removed 1 line
+      193  4. Should the es-419 translation (started 2026-12-01, not run)
+            wait for this and translate from
+      194     `brief_modern` instead of `brief`?
+      195  5. Should the changes go to `test_org/en_ugl` first (on a bran
+           ch, pushed with the `d43` remote), with
+      196 -   the bundled zip built from there? That would keep DCS as th
+          -e source of truth.                                            
+      196 +   the bundled zip built from there? That would keep DCS as th
+          +e source of truth. (Recommended now                           
+      197 +   that the upstream Dodson repo is known to be inactive.)    
+      198 +6. Should our fixes be offered back to `biblicalhumanities/Dod
+          +son-Greek-Lexicon`?                                           
+      199 
+      200  ## Results
+      201 
+
+⏺ I added the Dodson findings to plan/improve-greek-lexicon.md:
+
+  - New section, "What the Dodson source changes in this plan": the six points
+    from my last message, each with its evidence, and what stays the same.
+    - The KJV premise is weaker.
+    - Dodson has no active upstream.
+    - The license isn't a blocker.
+    - dodson.csv works as the reference copy.
+    - Existing modern gloss lists are an alternative to model rewrites.
+    - Dodson has no part-of-speech data.
+
+    The STEPBible lexicon (TBESG) is marked as not checked, because what I said
+    about it is from memory.
+  - New Step 0, quick fixes on DCS: name Dodson as the source in README.md and
+    manifest.yaml, and fix entries 3366 and 3383. Users already running the app
+    only get the change with a version bump, so it may make sense to ship it
+    together with Step 5.
+  - New Step 0.5, a gate before any script: compare about 50 briefs against
+    unfoldingWord/en_ugl and TBESG. Then decide whether to use existing glosses,
+    the model, or hand edits.
+  - Open questions: question 5 (DCS first) is now marked as recommended. I added
+    question 6: should we offer our fixes back to the Dodson repo?
+
+  I haven't committed anything. Step 0.5 would be next.
+
+✻ Churned for 21s · done 12:23 PM
+
+❯ do step 0                                                                     
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Only entries 3366 and 3383 have the bad bytes. I'll make the edits on a
+  branch.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The two entries now match Dodson. I'll commit, add the d43 remote, and push
+  the branch.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The commit is ready, but the push needs your DCS password. I'll record the
+  result in the plan.
+
+⏺ Update(plan/improve-greek-lexicon.md)
+  ⎿  Added 4 lines, removed 1 line
+      199 
+      200  ## Results
+      201 
+      202 -(none yet)                                                    
+      202 +- **Step 0 (2026-12-02):** commit `3771c63` on branch `dodson-
+          +source-and-fixes` of                                          
+      203 +  `test_org/en_ugl`. README and manifest (`creator`, `descript
+          +ion`, `modified`) name Dodson; entries                        
+      204 +  3366 and 3383 fixed and now match `dodson.csv`. No version b
+          +ump. The bundled `contents.zip` is not                        
+      205 +  rebuilt yet; that waits for Step 5 and the version decision.
+
+⏺ Step 0 is committed locally, but I couldn't push it: git needs your DCS
+  password and couldn't ask for it here. To push, run:
+
+  ! cd /private/tmp/claude-509/-Users-blm0-Development-Electron-translationCore/
+  88e31dcd-b281-4077-8a79-1d68821ea431/scratchpad/dcs/en_ugl && git push -u d43 
+  dodson-source-and-fixes
+
+  The commit is 3771c63 on a new branch, dodson-source-and-fixes, in a clone of
+  test_org/en_ugl. It changes four files:
+  - ugl/v0/content/3366.json and 3383.json: the garbled neitherâ¦nor is now
+    neither...nor. Both entries now match Dodson exactly. No other files had the
+    bad text.
+  - README.md: "source ?" is replaced with a Source section. It names Dodson,
+    links the repo and commit, and says this isn't Strong's or
+    unfoldingWord/en_ugl.
+  - manifest.yaml: creator is now 'Jeffrey Dodson', description names Dodson
+    with the link, and modified is 2026-12-02. The YAML still loads.
+
+  Things I left out on purpose:
+  - No version bump. The version number is still an open decision.
+  - The bundled contents.zip in translationCore is not rebuilt. Installed copies
+    only update when the version folder changes, so the plan now has this wait
+    for Step 5.
+
+  I recorded this under Results in plan/improve-greek-lexicon.md. After the
+  push, you can open a PR into master on DCS. The clone is in the scratchpad,
+  which can be cleared on a reboot, so push it soon.
+
+✻ Baked for 36s · done 12:24 PM
+
+❯ should we add attributions for the lexicons                                   
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+⏺ Before answering I'll check the Hebrew lexicon's license, since that decides
+  whether attribution is required.
+
+  Ran 5 shell commands (ctrl+o to expand)
+
+⏺ Yes. The Hebrew lexicon needs one, because its license requires attribution.
+  The Greek lexicon doesn't legally need one, but it's worth adding.
+
+  Hebrew lexicon (uhl): attribution required
+  - Our uhl files are generated from HebrewStrong.xml; I checked the generator
+    in unfoldingWord-dev/HebrewLexicon.
+  - The source's README.txt says those XML files are under CC BY 4.0, and "For
+    attribution purposes, credit the Open Scriptures Hebrew Bible Project." The
+    underlying text of Strong's and BDB is public domain, but their XML version
+    of it is not.
+  - translationCore ships this content without naming Open Scriptures anywhere
+    I've found. The Licenses screen doesn't mention it, and on DCS
+    test_org/en_uhl has an empty creator and a README that only says "forked
+    from".
+
+  Greek lexicon (ugl): recommended
+  - Dodson is public domain, so attribution isn't legally required.
+  - Listing it is still honest about where the content comes from, and it
+    matches the Hebrew entry.
+
+  Where to put them
+  - The About → Licenses screen comes from
+    scripts/attributions/attributionHelpers.js. Today it only has software
+    packages and fonts.
+  - The quickest route is two entries in staticPackages: "Open Scriptures Hebrew
+    Lexicon" (CC BY 4.0, credit the Open Scriptures Hebrew Bible Project) and
+    "Dodson Greek-English Lexicon" (Public Domain). Then run npm run 
+    update-attributions and update the Licenses.test.js snapshot.
+  - A cleaner route is a separate "Resources" section, so content isn't listed
+    as software. That also needs a change to ThirdPartyAttributions.js.
+
+  There's a related gap I haven't checked: other bundled resources, such as
+  UGNT, UHB and the CC BY-SA unfoldingWord texts, may not be attributed on that
+  screen either. Separately, the test_org/en_uhl README and manifest should
+  credit Open Scriptures the same way Step 0 did for Dodson.
+
+  Should I add the two staticPackages entries, or build the separate Resources
+  section?
+
+✻ Cogitated for 42s · done 12:27 PM
+
+❯ add the two staticPackages entries                                            
+
+⏺ Update(scripts/attributions/attributionHelpers.js)
+  ⎿  Added 11 lines
+      73      'license': 'MIT',
+      74      'version': '2.5.0',
+      75    },
+      76 +  // lexicon content bundled in tcResources/en/lexicons (DCS co
+         +pies: test_org/en_uhl and test_org/en_ugl)                     
+      77 +  // uhl is generated from HebrewStrong.xml, which asks to cred
+         +it the Open Scriptures Hebrew Bible Project                    
+      78 +  'Open Scriptures Hebrew Lexicon': {                          
+      79 +    'repository': 'https://github.com/openscriptures/HebrewLexi
+         +con',                                                          
+      80 +    'license': 'CC-BY-4.0',                                    
+      81 +  },                                                           
+      82 +  // ugl content is Jeffrey Dodson's lexicon (all 5,408 entries
+         + match dodson.csv)                                             
+      83 +  'Dodson Greek-English Lexicon': {                            
+      84 +    'repository': 'https://github.com/biblicalhumanities/Dodson
+         +-Greek-Lexicon',                                               
+      85 +    'license': 'Public Domain',                                
+      86 +  },                                                           
+      87  };
+      88 
+      89  // All font attributions are static and thus need to be listed 
+          here. These are the fonts loaded by
+
+⏺ Bash(node -v && git stash list | head -2; cp
+      src/js/components/home/license/attributionData.json
+      /private/tmp/claude-509/-Users-blm0-Development-Electron-translation…)
+  ⎿  v20.11.1
+
+     > translationCore@3.7.3 update-attributions
+     … +24 lines (ctrl+o to expand)
+  ⎿  Updated src/js/components/home/license/attributionData.json +8
+  ⎿  (a git step in this command can move the working tree, so these may be
+     its changes, not edits) (ctrl+o to expand)
+
+⏺ Only the two new entries changed. Next I'll check how the screen shows license
+  strings, and run the Licenses test.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ That error comes from how I started Jest, not from the change: npx jest
+  skipped the project's Babel setup. I'll run it through the project's npm
+  script instead.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ The test passes. CLAUDE.md lists what staticPackages contains, so I'll add the
+  lexicons there too.
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line, removed 1 line
+      108  **Fonts:** Font files are in `src/fonts/` (complex-script font
+           s in `src/fonts/complexScript/`). They are loaded by `@font-fa
+           ce` rules in `src/css/styles.css` and in `public/previewStyles
+           -*.css` (one stylesheet per print-preview font). `src/js/commo
+           n/complexScriptFonts.js` maps the complex-script fonts. `style
+           s.css` also imports vendored CSS from `src/css/` (Bootstrap 3.
+           3.6 with Glyphicons Halflings, hint.css). `font-awesome.min.cs
+           s` is not imported and its fonts aren't in the repo.
+      109 
+      110  **License attributions (About → Licenses screen):** `src/js/co
+           mponents/home/license/attributionData.json` is generated. Don'
+           t edit it by hand. Edit `scripts/attributions/attributionHelpe
+           rs.js` and run `npm run update-attributions`.
+      111 -- `staticPackages`: things not found in npm dependencies: Elec
+          -tron (version read from the installed `electronite`), llama.cp
+          -p (version from `llamaCppTag` in `package.json`), the LLVM Ope
+          -nMP runtime (Windows `libomp.dll`), and the vendored CSS libra
+          -ries.                                                         
+      111 +- `staticPackages`: things not found in npm dependencies: Elec
+          +tron (version read from the installed `electronite`), llama.cp
+          +p (version from `llamaCppTag` in `package.json`), the LLVM Ope
+          +nMP runtime (Windows `libomp.dll`), the vendored CSS libraries
+          +, and the sources of the bundled lexicons (Open Scriptures Heb
+          +rew Lexicon, CC BY 4.0, which asks for credit to the Open Scri
+          +ptures Hebrew Bible Project; Dodson Greek-English Lexicon, pub
+          +lic domain).                                                  
+      112  - `staticFonts`: every bundled font. Versions are from the fon
+           t files' name tables. Add an entry whenever a font is added to
+            `src/fonts/`.
+      113  - npm packages are collected automatically from `package.json`
+            dependencies, from `src/tC_apps/*/package.json`, and from the
+            dependencies of our own packages. Our own packages (in `ignor
+           ePackages`, or with a `unfoldingWord`, `unfoldingWord-dev` or
+           `translationCoreApps` GitHub repository) aren't listed themsel
+           ves. Build/test-only packages are skipped (`buildOnlyPackages`
+           , `@types/*`). Use `packageRename` for forks.
+      114  - Re-run `npm run update-attributions` after adding or upgradi
+           ng dependencies, fonts, vendored CSS or bundled binaries. `src
+           /__tests__/Licenses.test.js` checks that the rendered screen m
+           atches.
+
+⏺ I added both lexicons to the About → Licenses screen, and the Licenses test
+  passes (4 of 4).
+
+  What changed
+  - scripts/attributions/attributionHelpers.js: two new staticPackages entries,
+    each with a comment saying where the content comes from.
+    - Open Scriptures Hebrew Lexicon: links to
+      https://github.com/openscriptures/HebrewLexicon, license CC-BY-4.0.
+    - Dodson Greek-English Lexicon: links to
+      https://github.com/biblicalhumanities/Dodson-Greek-Lexicon, license Public
+      Domain.
+  - attributionData.json: regenerated with npm run update-attributions. The diff
+    is only those two entries, and the run listed 83 packages and 7 fonts.
+  - CLAUDE.md: the staticPackages description now lists the lexicons too.
+
+  Tests: I ran src/__tests__/Licenses.test.js with npx craco test and it passed.
+  Running it with plain npx jest fails because that skips the project's Babel
+  setup.
+
+  Things to consider
+  - Wording of the Hebrew credit: the screen shows only the name, the link and
+    the license text. The Hebrew source asks for credit to "the Open Scriptures
+    Hebrew Bible Project". The entry names Open Scriptures and links to its
+    repo, which should count as reasonable credit under CC BY. If you want that
+    exact phrase on screen, I can put it in the license text, e.g. CC BY 4.0 – 
+    Open Scriptures Hebrew Bible Project.
+  - Ran on Node 20: I ran attribution generation and the test on Node 20.11.1,
+    though the repo asks for Node 16. Both worked.
+  - Other gaps I mentioned before: these are still open. test_org/en_uhl on DCS
+    doesn't credit Open Scriptures. Other bundled resources (UGNT, UHB, ULT, …)
+    may not be attributed on this screen either.
+
+  I haven't committed anything.
+
+✻ Sautéed for 34s · done 12:29 PM
+
+❯ add the credit text to the Hebrew license                                     
+
+⏺ Update(scripts/attributions/attributionHelpers.js)
+  ⎿  Added 1 line, removed 1 line
+      77    // uhl is generated from HebrewStrong.xml, which asks to cred
+          it the Open Scriptures Hebrew Bible Project
+      78    'Open Scriptures Hebrew Lexicon': {
+      79      'repository': 'https://github.com/openscriptures/HebrewLexi
+          con',
+      80 -    'license': 'CC-BY-4.0',                                    
+      80 +    'license': 'CC BY 4.0 – Open Scriptures Hebrew Bible Projec
+         +t',                                                            
+      81    },
+      82    // ugl content is Jeffrey Dodson's lexicon (all 5,408 entries
+           match dodson.csv)
+      83    'Dodson Greek-English Lexicon': {
+
+⏺ Bash(npm run update-attributions 2>&1 | tail -1 && git diff
+      src/js/components/home/license/attributionData.json && CI=true npx craco
+      test --watchAll=false src/__test…)
+  ⎿  Attributions written to src/js/components/home/license/attributionData
+     .json (83 packages, 7 fonts)
+     diff --git a/src/js/components/home/license/attributionData.json b/src
+     … +16 lines (ctrl+o to expand)
+  ⎿  Updated src/js/components/home/license/attributionData.json +1 -1
+      33      },
+      34      "Open Scriptures Hebrew Lexicon": {
+      35        "repository": "https://github.com/openscriptures/HebrewLe
+          xicon",
+      36 -      "license": "CC-BY-4.0"                                   
+      36 +      "license": "CC BY 4.0 – Open Scriptures Hebrew Bible Proj
+         +ect"                                                           
+      37      },
+      38      "Dodson Greek-English Lexicon": {
+      39        "repository": "https://github.com/biblicalhumanities/Dods
+          on-Greek-Lexicon",
+
+⏺ The Hebrew lexicon's license line on the Licenses screen now reads CC BY 4.0 –
+  Open Scriptures Hebrew Bible Project, which is the credit the source asks
+  for.
+
+  I changed it in scripts/attributions/attributionHelpers.js and regenerated
+  attributionData.json; that line is the only difference. The Licenses test
+  still passes (4 of 4). I haven't committed anything.
+✻ Crunched for 9s · done 12:31 PM
+
+❯ what is next step                                                             
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The next step is to push the Step 0 branch, which isn't on DCS yet:
+  dodson-source-and-fixes doesn't exist on test_org/en_ugl. The clone is in the
+  scratchpad, which can be cleared on a reboot, so push it soon:
+
+  ! cd /private/tmp/claude-509/-Users-blm0-Development-Electron-translationCore/
+  88e31dcd-b281-4077-8a79-1d68821ea431/scratchpad/dcs/en_ugl && git push -u d43 
+  dodson-source-and-fixes
+
+  Then open a PR into master on DCS.
+
+  After that, in order:
+  1. Commit the attribution change in translationCore. attributionHelpers.js and
+     attributionData.json are still uncommitted. I can commit them on this
+     branch if you want.
+  2. Credit Open Scriptures on DCS (test_org/en_uhl). It's the same kind of fix
+     as Step 0: its README and manifest don't credit Open Scriptures, and its CC
+     BY 4.0 source asks for that. I can prepare it the same way, and you push.
+  3. Step 0.5 in the plan. Compare about 50 dated briefs with
+     unfoldingWord/en_ugl and STEPBible's TBESG, to decide whether to use the
+     model, existing glosses, or hand edits. That decides whether Step 1 (the
+     script) is needed at all.
+
+  Unrelated, but still pending: the translationWords and wordAlignment
+  submodules are checked out at different commits than the main repo records,
+  and wordAlignment is on develop.
+
+✻ Cogitated for 8s · done 12:31 PM
+
+❯ for 2 give me the updated content for the two files.  I'll edit directly.     
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Here are the full new contents for both files in test_org/en_uhl. I started
+  from its current master (db0098f).
+
+  README.md
+
+  # en_uhl - Hebrew Lexicon in English
+
+  ## Source
+
+  The content comes from `HebrewStrong.xml` in the Open Scriptures Hebrew 
+  Lexicon:
+  https://github.com/openscriptures/HebrewLexicon. It is Strong's Hebrew 
+  Dictionary as encoded and
+  corrected by the Open Scriptures Hebrew Bible Project. This repo is a fork of
+  https://github.com/unfoldingWord-dev/HebrewLexicon, which is a fork of the 
+  Open Scriptures repo.
+
+  The Open Scriptures files are released under the Creative Commons Attribution 
+  4.0 International
+  license (https://creativecommons.org/licenses/by/4.0/). The text of Strong's 
+  Hebrew Dictionary itself
+  is in the public domain. Credit: Open Scriptures Hebrew Bible Project.
+
+  See README.txt for the original Open Scriptures release notes.
+
+  ## Generating the JSON files
+
+  The JSON resource files are generated from `HebrewStrong.xml` by running 
+  `scripts/strongsParse.js` in
+  node (`npm run strongs-parse`).
+
+  ## editing en_uhl
+  - edit files in resources/en/lexicons/uhl/v0/content - there is a separate
+  file for each Strong's number.
+
+  manifest.yaml. Only creator, description and modified change. The rest is the
+  same as now.
+
+  dublin_core:
+    conformsto: 'rc0.2'
+    contributor:
+      - 'Open Scriptures Hebrew Bible Project'
+    creator: 'Open Scriptures Hebrew Bible Project'
+    description: 'English Hebrew lexicon of the Old Testament, from Strong''s 
+  Hebrew Dictionary as encoded in HebrewStrong.xml of the Open Scriptures Hebrew
+  Lexicon (https://github.com/openscriptures/HebrewLexicon, CC BY 4.0). Credit:
+  Open Scriptures Hebrew Bible Project.'
+    format: 'json'
+    identifier: 'uhl'
+    issued: '2021-08-25'
+    language:
+      direction: 'ltr'
+      identifier: 'en'
+      title: 'English'
+    modified: '2026-12-02'
+    publisher: 'unfoldingWord'
+    relation:
+      - 'hbo/uhb'
+    rights: 'CC BY-SA 4.0'
+    source:
+      -
+        identifier: 'uhl'
+        language: 'en'
+        version: '0.1'
+    subject: 'Lexicon'
+    title: 'English Hebrew Lexicon'
+    type: 'Lexicon'
+    version: '0.1'
+
+  checking:
+    checking_entity:
+      - 'unfoldingWord'
+    checking_level: '0'
+
+  projects:
+    -
+      title: 'English Hebrew Lexicon'
+      versification: 'ufw'
+      identifier: 'uhl'
+      format: 'json'
+      sort: 1
+      path: './resources/en/lexicons/uhl/v0/content'
+      categories: [ 'lex-nt' ]
+
+  Things I didn't change:
+  - categories: [ 'lex-nt' ]: this looks wrong for a Hebrew Old Testament
+    lexicon; lex-ot seems more likely. I left it alone because I don't know
+    whether anything reads that field. Change it if you're sure.
+  - rights: 'CC BY-SA 4.0': this can stay. A CC BY 4.0 source can be released
+    under CC BY-SA 4.0, as long as the credit is kept, which these edits add.
+  - No content check for Hebrew: I haven't compared the bundled uhl entries with
+    this DCS repo, so the README makes no "all entries match" claim like the
+    Greek one does.
+
+✻ Crunched for 17s · done 12:34 PM
