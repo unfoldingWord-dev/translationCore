@@ -11,6 +11,7 @@ import {
   downloadModels,
   findModelsRelease,
   getReleasesApiUrl,
+  getSplitModels,
   parseSha256Digest,
 } from '../../electronite/modelUpdater';
 
@@ -19,6 +20,13 @@ const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const MODEL_A = Buffer.from('model A v2');
 const MODEL_B = Buffer.from('model B, the same as installed');
 const MODEL_C = Buffer.from('model C - new');
+// a split model, with parts bigger than a file read's 64 KiB chunks so a part ends mid-chunk
+const MODEL_BIG = Buffer.from(Array.from({ length: 150000 }, (_, i) => (i * 7) % 251));
+const BIG_PARTS = {
+  'big.gguf.part-aa': MODEL_BIG.subarray(0, 70000),
+  'big.gguf.part-ab': MODEL_BIG.subarray(70000, 140000),
+  'big.gguf.part-ac': MODEL_BIG.subarray(140000),
+};
 
 /**
  * Starts a local server standing in for GitHub: the releases list at /releases (the models release among others), assets at /assets/<name>
@@ -26,12 +34,15 @@ const MODEL_C = Buffer.from('model C - new');
  * @param {object} [behavior]
  * @param {object} [behavior.assetBodies] - override what an asset serves, by name
  * @param {boolean} [behavior.hang] - asset downloads send part of the file and then stall
+ * @param {object} [behavior.releaseFiles] - more assets to list in the models release, by name
  * @return {Promise<{baseUrl: string, releasesUrl: string, extraFiles: object, close: function,
  *   requests: string[]}>} add to `extraFiles` to serve a file at /assets/<name> without listing it
  */
-async function startFakeGitHub({ assetBodies = {}, hang = false } = {}) {
+async function startFakeGitHub({
+  assetBodies = {}, hang = false, releaseFiles = {},
+} = {}) {
   const files = {
-    'a.gguf': MODEL_A, 'b.gguf': MODEL_B, 'c.gguf': MODEL_C,
+    'a.gguf': MODEL_A, 'b.gguf': MODEL_B, 'c.gguf': MODEL_C, ...releaseFiles,
   };
   const extraFiles = {}; // served, but not listed in the release
   const requests = [];
@@ -335,5 +346,112 @@ describe('modelUpdater', () => {
     });
     expect(fs.readFileSync(path.join(modelsDir, 'a.gguf'), 'utf8')).toEqual('model A v1');
     expect(fs.readdirSync(modelsDir).filter(f => f.endsWith('.download'))).toEqual([]);
+  });
+
+  describe('split models', () => {
+    const asset = (name, size = 1, digest = null) => ({
+      name, size, digest, browser_download_url: `https://example.com/${name}`, updated_at: `2026-11-0${size}T00:00:00Z`,
+    });
+
+    test('getSplitModels() combines the parts in order and skips incomplete sets', () => {
+      const models = getSplitModels([
+        asset('x.gguf.part-ab', 2, `sha256:${'b'.repeat(64)}`),
+        asset('x.gguf.part-aa', 3, `sha256:${'a'.repeat(64)}`),
+        asset('y.part-01', 1), // no .gguf - named y.gguf
+        asset('y.part-00', 1),
+        asset('gap.gguf.part-aa'), // missing part-ab
+        asset('gap.gguf.part-ac'),
+        asset('late.gguf.part-ab'), // missing part-aa
+        asset('other.gguf'),
+      ]);
+
+      expect(models.map(m => m.name)).toEqual(['x.gguf', 'y.gguf']);
+      expect(models[0]).toEqual({
+        name: 'x.gguf',
+        size: 5,
+        sha256: null,
+        url: null,
+        updatedAt: '2026-11-03T00:00:00Z',
+        parts: [
+          {
+            name: 'x.gguf.part-aa', size: 3, sha256: 'a'.repeat(64), url: 'https://example.com/x.gguf.part-aa',
+          },
+          {
+            name: 'x.gguf.part-ab', size: 2, sha256: 'b'.repeat(64), url: 'https://example.com/x.gguf.part-ab',
+          },
+        ],
+      });
+      expect(models[1].parts.map(p => p.name)).toEqual(['y.part-00', 'y.part-01']);
+    });
+
+    test('a split model is listed once, downloaded into one file, and then up to date', async () => {
+      github = await startFakeGitHub({ releaseFiles: BIG_PARTS });
+      modelsDir = makeModelsDir();
+
+      const { updates } = await checkForModelUpdates({
+        modelsDir, releasesUrl: github.releasesUrl, extraModels: [],
+      });
+      const big = updates.find(m => m.name === 'big.gguf');
+
+      expect(updates.map(m => m.name)).toEqual(['a.gguf', 'big.gguf', 'c.gguf']);
+      expect(big).toMatchObject({ status: 'missing', size: MODEL_BIG.length });
+      expect(big.parts.map(p => p.name)).toEqual(Object.keys(BIG_PARTS));
+
+      const progress = [];
+      const result = await downloadModels([big], { modelsDir, onProgress: p => progress.push(p) });
+
+      expect(result).toEqual({
+        downloaded: ['big.gguf'], errors: [], cancelled: false,
+      });
+      expect(fs.readFileSync(path.join(modelsDir, 'big.gguf'))).toEqual(MODEL_BIG);
+      expect(progress[progress.length - 1]).toMatchObject({ received: MODEL_BIG.length, total: MODEL_BIG.length });
+      expect(fs.readdirSync(modelsDir).filter(f => /\.(download|part-\w+)$/.test(f))).toEqual([]);
+
+      const cache = JSON.parse(fs.readFileSync(path.join(modelsDir, '.model-digests.json'), 'utf8'));
+      expect(cache['big.gguf'].sha256).toEqual(sha256(MODEL_BIG));
+      expect(cache['big.gguf'].partSha256s).toEqual(Object.values(BIG_PARTS).map(sha256));
+
+      // up to date from the cache, and also when the file is hashed again in pieces
+      for (const clearCache of [false, true]) {
+        clearCache && fs.rmSync(path.join(modelsDir, '.model-digests.json'));
+        // eslint-disable-next-line no-await-in-loop
+        const recheck = await checkForModelUpdates({
+          modelsDir, releasesUrl: github.releasesUrl, extraModels: [],
+        });
+        expect(recheck.upToDate.map(m => m.name)).toContain('big.gguf');
+      }
+    });
+
+    test('an installed split model with a changed part is out of date', async () => {
+      github = await startFakeGitHub({ releaseFiles: BIG_PARTS });
+      modelsDir = makeModelsDir();
+      const changed = Buffer.from(MODEL_BIG);
+      changed[145000] ^= 0xff; // in the last part
+      fs.writeFileSync(path.join(modelsDir, 'big.gguf'), changed);
+
+      const { updates } = await checkForModelUpdates({
+        modelsDir, releasesUrl: github.releasesUrl, extraModels: [],
+      });
+
+      expect(updates.find(m => m.name === 'big.gguf')).toMatchObject({ status: 'changed' });
+    });
+
+    test('a corrupt part fails the download and keeps the installed model', async () => {
+      const badPart = Buffer.from(BIG_PARTS['big.gguf.part-ab']);
+      badPart[0] ^= 0xff;
+      github = await startFakeGitHub({ releaseFiles: BIG_PARTS, assetBodies: { 'big.gguf.part-ab': badPart } });
+      modelsDir = makeModelsDir();
+      fs.writeFileSync(path.join(modelsDir, 'big.gguf'), 'old');
+
+      const { updates } = await checkForModelUpdates({
+        modelsDir, releasesUrl: github.releasesUrl, extraModels: [],
+      });
+      const result = await downloadModels(updates.filter(m => m.name === 'big.gguf'), { modelsDir });
+
+      expect(result.errors).toEqual([{ name: 'big.gguf', message: expect.stringContaining('big.gguf.part-ab is corrupt') }]);
+      expect(fs.readFileSync(path.join(modelsDir, 'big.gguf'), 'utf8')).toEqual('old');
+      expect(fs.existsSync(path.join(modelsDir, 'big.gguf.download'))).toBe(false);
+      expect(github.requests).not.toContain('/assets/big.gguf.part-ac'); // stopped at the bad part
+    });
   });
 });
