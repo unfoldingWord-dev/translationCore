@@ -193,6 +193,11 @@ before and after (paired comparison); adopt only if it doesn't lower accuracy.
    from Strong's)?
 4. Should the es-419 translation (started 2026-12-01, not run) wait for this and translate from
    `brief_modern` instead of `brief`?
+   - **Decided 2026-12-02 (author):** even with a GL lexicon (e.g. es-419), the AI suggestions prompt
+     keeps the English gloss (`en` lexicon, `brief_modern || brief`), because English is well
+     supported by the models. Only the lexicon popups (checking-tool-wrapper and wordAlignment
+     `getLexiconData`, both hard-coded to `en` today) would switch to the GL, falling back to `en`
+     for each entry. No change needed in `originalLanguageUtils.js`, which already reads `en` only.
 5. Should the changes go to `test_org/en_ugl` first (on a branch, pushed with the `d43` remote), with
    the bundled zip built from there? That would keep DCS as the source of truth. (Recommended now
    that the upstream Dodson repo is known to be inactive.)
