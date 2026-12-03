@@ -102,8 +102,9 @@ same meaning. Keep `brief` and `long` unchanged.
 
 ### Decisions (proposed; confirm before Step 3)
 
-1. **Every entry gets `brief_modern`**, a copy of `brief` when nothing needs changing. Readers then
-   don't need a fallback, and "unchanged" is a recorded result rather than a missing one.
+1. **`brief_modern` only where it differs from `brief`** (changed 2026-12-02 by the author; first
+   proposed as a copy on every entry). A missing `brief_modern` means `brief` is already modern.
+   Readers use `brief_modern || brief`, as checking-tool-wrapper `84b8d1c` does.
 2. **Same style as `brief`:** keep the first-person verb form ("I ..."), articles, the
    comma-separated list of senses and their order. Change only words that are dated or whose
    modern sense differs. Don't add, drop or explain senses.
@@ -265,3 +266,25 @@ before and after (paired comparison); adopt only if it doesn't lower accuracy.
     has 5,408 entries (63 with `brief_modern` != `brief`); `v0` is still there beside it. A temporary
     "TEST" in `long` of 4347 in the user's `v0.2` copy showed in the lexicon popup, so the popup
     reads `v0.2`. The edit was reverted. Not committed yet.
+- **`brief_modern` only where it differs (2026-12-02):** the author decided an identical copy isn't
+  needed. Commit `007c1f1` on branch `drop-unchanged-brief-modern` of `test_org/en_ugl` (from master
+  `f84fec2`), not pushed yet: removed the field from 5,345 entries, kept it in the 63 that differ;
+  README updated. Checked against master: `brief` and `long` unchanged in all 5,408, the 63
+  `brief_modern` values unchanged, key order and JSON formatting kept (one line removed per file).
+  Then, at the author's request, version bumped to `0.3` (commit `214ce3e`: manifest `version` and
+  `source.version`, README) so installed copies update. Next: push and PR on DCS, then build
+  `tcResources/en/lexicons/ugl/v0.3_Door43-Catalog/contents.zip` from the merged master and remove
+  `v0.2_Door43-Catalog`.
+- **v0.3 merged and packaged (2026-12-02):** en_ugl PR #6 merged, master `badcac0`. Built
+  `tcResources/en/lexicons/ugl/v0.3_Door43-Catalog/contents.zip` from `ugl/v0/content` at that
+  commit, in the v0.2 layout (a `content/` folder entry, then 5,408 `content/<n>.json` in numeric
+  order, deflated), 967,308 bytes. Removed `v0.2_Door43-Catalog` (`git rm`). Checks:
+  - Extracted with `adm-zip`: identical to en_ugl master `badcac0` (`diff -r`); 5,408 entries, 63
+    with `brief_modern`.
+  - `resourcesHelpers.getLatestVersionsAndOwners` finds `v0.3_Door43-Catalog` for ugl and
+    `v0.1_Door43-Catalog` for uhl.
+  - `LexiconHelpers`, `ResourcesHelpers`, `ResourcesHelpers2`, `ResourceHelpers`,
+    `ResourceHelpers-updateResources` and `MigrationActions` tests under Node 16.14.2 (`craco test`):
+    95 passed, 27 snapshots passed.
+  - Not yet checked in the app: on next start, the log should show `v0.3` copied to
+    `~/translationCore/resources/en/lexicons/ugl/`.
