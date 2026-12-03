@@ -1,7 +1,7 @@
 # Plan: AI-translate the original-language lexicons into gateway languages
 
 Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: translation running
-(es-419 Hebrew in progress, ru queued, ar on hold); nothing packaged or shipped.
+(es-419 Hebrew, then ru; Arabic paused); nothing packaged or shipped.
 
 Goal: give gateway-language (GL) users the Greek and Hebrew lexicon popups in their own language.
 First languages: Latin American Spanish (`es-419`), Arabic (`ar`) and Russian (`ru`). The AI
@@ -98,7 +98,8 @@ entry with only soft problems (e.g. length) is kept.
 Work folder `temp/es-419_lexicons/` (gitignored):
 `src/` (English sources from tcResources), `out/` (es-419), `out-ar/`, `out-ru/`,
 `run_queue.sh` (es-419 -> ar -> ru, Greek then Hebrew; resumable), `run_after_es.sh` (es-419 ->
-ru; replaced the queue on 2026-12-03 when Arabic was put on hold), `run_queue.log`, `run_after_es.log`,
+ru -> ar; stopped), `run_ar.sh` (Arabic only; stopped), `run_es_ru.sh` (es-419 -> ru; running since
+2026-12-03 13:58), `run_queue.log`, `run_after_es.log`, `run_ar.log`, `run_es_ru.log`,
 `out*/<lex>/translate.log` (per batch: time, tokens, problems), `verify.py`.
 
 `verify.py --lang <lang>` checks: every entry present, no extras, the structure checks above,
@@ -108,9 +109,9 @@ hand, including KJV `Usage:` items and grammar labels.
 
 | Language | Greek | Hebrew | Notes |
 |---|---|---|---|
-| es-419 | 5,408/5,408, verified | 3,500+/8,674, running | ETA about 9 pm EST 2026-12-03 |
-| ar | 0 (5 trial Hebrew entries) | on hold | not run for now (author, 2026-12-03) |
+| es-419 | 5,408/5,408, verified | 3,820/8,674, running | ETA about 8:30 pm EST 2026-12-03 |
 | ru | 0 (5 trial Hebrew entries) | queued | about 17-18 h after es-419 |
+| ar | 14/5,408 | 5 trial entries | paused (author); resume with `run_ar.sh` |
 
 Speeds: about 3.6 s per Greek entry and 5 s per Hebrew entry with 8 workers, so each language takes
 about 5.5 h (Greek) + 12 h (Hebrew). Arabic may be slower (more tokens per word).
@@ -163,7 +164,7 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
 - **Machine translation of a reference work.** Fluent output can still be wrong, especially for
   archaic KJV senses and Greek grammar. The automatic checks only catch structural problems; a
   native speaker should review a sample before shipping (open question 1).
-- **Long unattended runs.** About 4 days of machine time for three languages. LM Studio must stay
+- **Long unattended runs.** About 2.5 days of machine time for three languages (es-419 started 2026-12-02). LM Studio must stay
   up with the model available; another job on the same server slows the run.
 - **Prompt changed mid-project.** es-419 Hebrew is being translated with the prompt from before the
   2026-12-03 rules; those rules target Greek entries, so this shouldn't matter, but check.
@@ -186,5 +187,6 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
 - 2026-12-02: Step 1 code done (uncommitted); decided popups use the GL lexicon, AI prompt keeps
   English.
 - 2026-12-03: es-419 Greek done (5,408), checked and 575 entries retranslated with the revised
-  prompt; es-419 Hebrew resumed after the model-unload incident. Arabic put on hold (author); ru
-  queued after es-419.
+  prompt; es-419 Hebrew resumed after the model-unload incident. Arabic briefly put on hold, then
+  re-queued after Russian; after a short mix-up Arabic is paused (14 Greek entries done) and the order
+  is es-419 -> ru (author).
