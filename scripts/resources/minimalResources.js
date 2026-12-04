@@ -8,6 +8,8 @@ require('babel-polyfill'); // required for async/await
 const path = require('path-extra');
 const fs = require('fs-extra');
 
+const LEXICONS_FOLDER = 'lexicons'; // kept for all languages, even ones being removed
+
 /**
  * do update of resources
  * @param {String} languages - languages to keep
@@ -32,18 +34,43 @@ const executeResourcesTrim = (languages, resourcesPath) => {
     console.log(`removing ${removeLanguages && removeLanguages.length} languages`);
 
     for (const languageId of removeLanguages) {
-      console.log(`removing ${languageId} language`);
       const removeLangPath = path.join(resourcesPath, languageId);
-      fs.removeSync(removeLangPath);
+
+      if (fs.existsSync(path.join(removeLangPath, LEXICONS_FOLDER))) {
+        // keep lexicons for every language, remove everything else
+        console.log(`removing ${languageId} language, keeping ${LEXICONS_FOLDER}`);
+
+        for (const item of fs.readdirSync(removeLangPath)) {
+          if (item !== LEXICONS_FOLDER) {
+            fs.removeSync(path.join(removeLangPath, item));
+          }
+        }
+      } else {
+        console.log(`removing ${languageId} language`);
+        fs.removeSync(removeLangPath);
+      }
     }
 
     const languagesIds_ = getFilesInResourcePath(resourcesPath, null, true);
-    console.log(`Finished with ${languagesIds_ && languagesIds_.length} languages`);
+    const fullLanguages = languagesIds_.filter(languagesId => languages.includes(languagesId));
+    const lexiconOnlyLanguages = languagesIds_.filter(languagesId => !languages.includes(languagesId));
+    console.log(`Finished with ${fullLanguages.length} languages, plus lexicons only for: ${lexiconOnlyLanguages.join(', ') || 'none'}`);
 
-    if (languages.length !== languagesIds_.length) {
-      const error = `Expected ${languages.length} languages at end, but have ${languagesIds_.length}`;
+    if (languages.length !== fullLanguages.length) {
+      const error = `Expected ${languages.length} languages at end, but have ${fullLanguages.length}`;
       console.error(error);
       errors += error + '\n';
+    }
+
+    for (const languageId of lexiconOnlyLanguages) {
+      const leftover = getFilesInResourcePath(path.join(resourcesPath, languageId))
+        .filter(item => item !== LEXICONS_FOLDER);
+
+      if (leftover.length) {
+        const error = `Expected only ${LEXICONS_FOLDER} in ${languageId}, but also have: ${leftover.join(', ')}`;
+        console.error(error);
+        errors += error + '\n';
+      }
     }
   } catch (e) {
     console.error('executeResourcesTrim() - Error on trimming resources:\n', e);
