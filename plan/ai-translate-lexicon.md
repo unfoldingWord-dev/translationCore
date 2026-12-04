@@ -1,7 +1,7 @@
 # Plan: AI-translate the original-language lexicons into gateway languages
 
-Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: translation running
-(es-419 Hebrew, then ru; Arabic paused); nothing packaged or shipped.
+Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: es-419 and ru
+running on plucky; Arabic done and checked on DentHolistic (2026-12-04); nothing packaged or shipped.
 
 Goal: give gateway-language (GL) users the Greek and Hebrew lexicon popups in their own language.
 First languages: Latin American Spanish (`es-419`), Arabic (`ar`) and Russian (`ru`). The AI
@@ -111,7 +111,7 @@ hand, including KJV `Usage:` items and grammar labels.
 |---|---|---|---|
 | es-419 | 5,408/5,408, verified | 3,820/8,674, running | ETA about 8:30 pm EST 2026-12-03 |
 | ru | 0 (5 trial Hebrew entries) | queued | about 17-18 h after es-419 |
-| ar | 14/5,408 | 5 trial entries | paused (author); resume with `run_ar.sh` |
+| ar | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 02:07 on DentHolistic; see Arabic check below |
 
 Speeds: about 3.6 s per Greek entry and 5 s per Hebrew entry with 8 workers, so each language takes
 about 5.5 h (Greek) + 12 h (Hebrew). Arabic may be slower (more tokens per word).
@@ -130,11 +130,44 @@ about 5.5 h (Greek) + 12 h (Hebrew). Arabic may be slower (more tokens per word)
   infinitives 167 -> 19; `pass:` as `pas.` in 77 of 82 (the other "paso" hits are the ordinary word,
   e.g. "me abro paso").
 - Known leftovers to review: 19 infinitive glosses (e.g. 198, 350, 1833), 3855 "pasar, partir,
-  pasar" ("pass away" should be e.g. "desaparecer"), 472 transitive sense weaker than before.
+  pasar" ("pass away" should be e.g. "desaparecer"), 472 transitive sense weaker than before,
+  851 "Quito" capitalized (should be "quito"), 609 "castró" past tense (should be "castro").
 
 **Arabic and Russian trial (2026-12-03):** 5 Hebrew entries each (3, 100, 1254, 7307, 8034), all
 valid; labels and Bible terms right (רוּחַ -> ريح … روح / ветер … дух), × and word endings kept.
 Russian gave "× сторона" twice (for "× quarter" and "× side").
+
+**Arabic run and check (2026-12-03/04, DentHolistic):** `temp/` is gitignored, so the work folder
+was copied from plucky with rsync; only `out-ar/` is live there (es-419 and ru stay on plucky).
+Started 14:29 after the 4B fine-tune finished; Greek took 4 h, Hebrew 7.6 h (about 3.2 s/entry).
+All 63 `brief_modern` entries were translated from `brief_modern`. `verify.py --lang ar` now
+reports no missing entries and no tag, Strong's or label problems. Its "mostly English" test (30%
+Latin letters) missed most real errors, so these extra checks were run by hand: words mixing
+Latin and Arabic letters, Latin words not in the English source, the Greek grammar labels, and
+first-person glosses. All fixes were made by hand (retranslating repeated the same errors);
+originals are in `backup/ar-ugl-v1/` (26) and `backup/ar-uhl-v1/` (49).
+- Fixed (native review needed):
+  - About 37 names half in Latin letters or left in English ("إمmanuel", "كaleb", "jada"),
+    rewritten in Smith & Van Dyke spelling (عمانوئيل, كالب, ياداع, أهوليبامة, بعشا, فرمشتا…).
+  - Judea rendered as Judah (يهوذا) in 6 Greek entries -> اليهودية.
+  - "Arabia" left in English (13 entries): العربية in Greek (NT usage, Gal 1:17), بلاد العرب in
+    Hebrew (OT usage, Isa 21:13). Unify if the reviewer prefers.
+  - Bible book names in Hebrew references (Chronicles, Samuel, Joshua) and Usage words Chesed,
+    Mazzoroth left in English.
+  - 5 Hebrew entries with `</i)` for `</i>` (model typo before a "(").
+  - `pass:` read as the verb "pass" (أمرّ, مرّ, انقضاء) in 7 Greek entries (620, 2046, 2137, 3911,
+    4064, 5275, 5594) -> مجهول:; 2664 `intrans:` garbled (لَا زِمٌّ) and "cause to refrain" as أُسَبِّتُ.
+  - Not first person: 1740 مجّدتُ -> أُمجّد, 560 يائس -> أيأس, 606 garbled, 5275 past tense.
+  - Wrong senses: Hebrew 5827 "help" as نصر, 8273 "mirage" as الوهم, 4294 "chastising" as للتعذيب,
+    2011 "Hinnom" as "Ben-Hinnom", 1292 Barachel, 1485 Gur-Baal; Greek 4253 "in front of", 66 "fierce".
+  - KJV senses: 2416 "quick" as سريع -> حيّ, 6923 "prevent" as يمنع -> يسبق.
+- Accepted: 9 length-ratio flags (Arabic is shorter); 6626 × count (English source writes "x").
+- Not checked yet:
+  - A wider sample of archaic KJV words: a spot check of 9 found 2 wrong, so expect more.
+  - Place names beyond Judea and Arabia.
+  - The other Greek abbreviations (`lit.`, `met.`, `subst.`, `acc.`, `gen.`, `dat.`).
+  - Right-to-left display in the popup (Step 5).
+- Before checking ru: add the mixed-script and Latin-word checks to `verify.py`.
 
 **Incident (2026-12-03, about 9:30 am):** LM Studio unloaded `qwen3.8-27b` (other `uw-tw-qwen3-*`
 models were loaded). Every request got HTTP 400 "model not found"; the script gave up on each batch
@@ -189,4 +222,6 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
 - 2026-12-03: es-419 Greek done (5,408), checked and 575 entries retranslated with the revised
   prompt; es-419 Hebrew resumed after the model-unload incident. Arabic briefly put on hold, then
   re-queued after Russian; after a short mix-up Arabic is paused (14 Greek entries done) and the order
-  is es-419 -> ru (author).
+  is es-419 -> ru (author). Later the same day Arabic was moved to DentHolistic and started after
+  the 4B fine-tune there finished.
+- 2026-12-04: Arabic done (Greek + Hebrew), checked, and about 75 entries fixed by hand.
