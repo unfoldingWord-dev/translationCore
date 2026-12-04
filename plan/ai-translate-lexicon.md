@@ -1,7 +1,7 @@
 # Plan: AI-translate the original-language lexicons into gateway languages
 
-Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: es-419 and ru
-running on plucky; Arabic done and checked on DentHolistic (2026-12-04); nothing packaged or shipped.
+Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: es-419 packaged in
+tcResources on plucky as v0.1 (not yet tested in the app); ru running; Arabic done and checked on DentHolistic (2026-12-04); nothing packaged or shipped.
 
 Goal: give gateway-language (GL) users the Greek and Hebrew lexicon popups in their own language.
 First languages: Latin American Spanish (`es-419`), Arabic (`ar`) and Russian (`ru`). The AI
@@ -35,7 +35,7 @@ suggestions prompt keeps the English gloss (decided 2026-12-02; see
 
 ## 2. Steps
 
-### Step 1. GL-first lexicon lookup in the popups (done, uncommitted)
+### Step 1. GL-first lexicon lookup in the popups (done)
 
 - `checking-tool-wrapper` `src/helpers/lexiconHelpers.js` and wordAlignment
   `src/utils/lexiconHelpers.js`: `getLexiconData(lexiconId, entryId, languageId)` reads
@@ -44,11 +44,13 @@ suggestions prompt keeps the English gloss (decided 2026-12-02; see
   `getLexiconDataForLanguage(gl)` returns the 2-argument form that tc-ui-toolkit calls.
 - Wired in `ScripturePaneWrapper.js` (wrapper), `ScripturePaneContainer.js`, `AlignmentGrid.js`
   and `Container.js` (wordAlignment), from the gateway language code in the store.
-- Tests: 9 new wrapper tests pass (`__tests__/lexiconHelpers.test.js`). wordAlignment
-  `AlignmentGrid` and `Container-MAP` failures are pre-existing (same with the changes stashed);
-  `Container-Render` takes 2+ hours and was not compared.
-- To do: copy the tests to wordAlignment, commit (wordAlignment on a feature branch off
-  `develop`), build the wrapper `.tgz` and reinstall in tC.
+- Commits: wrapper `42757db` (branch `feature-mcleanb-add-suggestions-support`), installed in tC
+  as `checking-tool-wrapper-7.4.12-beta.268.tgz`; wordAlignment `7dab8a9` and tests `b3e934a`
+  (branch `feature-mcleanb-add-suggestions-support`).
+- Tests: 9 in each repo (`__tests__/lexiconHelpers.test.js`, wordAlignment
+  `src/utils/__tests__/lexiconHelpers.test.js`), all pass. wordAlignment `AlignmentGrid` and
+  `Container-MAP` failures are pre-existing (same with the changes stashed); `Container-Render`
+  takes 2+ hours and was not compared.
 
 ### Step 2. Choose model and settings (done)
 
@@ -109,8 +111,8 @@ hand, including KJV `Usage:` items and grammar labels.
 
 | Language | Greek | Hebrew | Notes |
 |---|---|---|---|
-| es-419 | 5,408/5,408, verified | 3,820/8,674, running | ETA about 8:30 pm EST 2026-12-03 |
-| ru | 0 (5 trial Hebrew entries) | queued | about 17-18 h after es-419 |
+| es-419 | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-03 21:11 EST; hand fixes 2026-12-03 |
+| ru | running | queued after Greek | started 2026-12-03 21:11; ETA about 3 pm EST 2026-12-04 |
 | ar | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 02:07 on DentHolistic; see Arabic check below |
 
 Speeds: about 3.6 s per Greek entry and 5 s per Hebrew entry with 8 workers, so each language takes
@@ -129,9 +131,30 @@ about 5.5 h (Greek) + 12 h (Hebrew). Arabic may be slower (more tokens per word)
   compared, then copied them into `out/` (old versions in `backup/es-419-ugl-v1/`). Result:
   infinitives 167 -> 19; `pass:` as `pas.` in 77 of 82 (the other "paso" hits are the ordinary word,
   e.g. "me abro paso").
-- Known leftovers to review: 19 infinitive glosses (e.g. 198, 350, 1833), 3855 "pasar, partir,
-  pasar" ("pass away" should be e.g. "desaparecer"), 472 transitive sense weaker than before,
-  851 "Quito" capitalized (should be "quito"), 609 "castró" past tense (should be "castro").
+- Leftovers after the redo: 19 infinitive glosses (e.g. 198, 350, 1833), 3855 "pasar, partir,
+  pasar" ("pass away" should be e.g. "desaparecer"), 472 transitive sense weaker than before.
+  Fixed by hand later on 2026-12-03 (see "es-419 hand fixes" below).
+
+**es-419 Hebrew check (2026-12-03):**
+- `verify.py`: 8,674/8,674, no missing or extra entries. 3 flags: 1270 had a broken tag
+  (`<i>Uso:</i)`), fixed by hand (original in `backup/es-419-uhl-hand/`); 6626 is a false positive
+  (the English has the letter "x" where × is meant, and the Spanish uses ×).
+- KJV senses came out right in a sample: "meat" -> "alimento" ("meat offering" -> "ofrenda de
+  grano"), "discomfit" -> "derrotar", "quick" -> "vivo", "conversation" -> "conducta", "base" ->
+  "vil". "prevent" (= go before) -> "prevenir" is borderline.
+- English leftovers: one stray "of" in all entries; English word endings left in about 18 entries
+  ("(-er)", "(-ing)", "(-est)", "(-ed)"), e.g. 8217 "bajo(-er, -mente)". "(-s)"/"(-es)" (33+7) are
+  also Spanish plural endings.
+
+**es-419 hand fixes (2026-12-03, evening):** 37 entries edited by hand (originals in `backup/es-419-hand/`):
+- Greek (20): the 18 remaining infinitive glosses put in the first person ("examinar" -> "examino"),
+  3855 -> "paso de largo, me voy, desaparezco", 472 `tr.:` back to "me opongo a", and 2853
+  "me apegó" (past tense) -> "me apego".
+- Hebrew (17): English word endings replaced with Spanish forms ("bajo(-er, -mente)" -> "bajo (más
+  bajo, -mente)", "presentar(-ed, -ing)" -> "presentar(-ado, -ando)"), the untranslated 19
+  "brandishing of a sword", 2505 "adulatar" -> "adular", and 6923 "prevenir" -> "anticiparse".
+- After the fixes: no infinitive glosses, English endings or stray English words left;
+  `verify.py` flags are the known false positives.
 
 **Arabic and Russian trial (2026-12-03):** 5 Hebrew entries each (3, 100, 1254, 7307, 8034), all
 valid; labels and Bible terms right (רוּחַ -> ريح … روح / ветер … дух), × and word endings kept.
@@ -181,12 +204,14 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
 
 ### Step 5. Package and test in the app (to do)
 
-1. Fix or accept the leftovers from Step 4 for each language (author review).
-2. Zip each as `tcResources/<lang>/lexicons/{ugl,uhl}/<version>_Door43-Catalog/contents.zip`, in
-   the same layout as English (`content/` folder entry, then the files in numeric order).
-   Version: match the English source (`v0.3` Greek, `v0.1` Hebrew) or start at `v0.1` (open
-   question 2).
-3. Install the Step 1 build, set the GL to es-419 and check the popups in translationWords,
+1. Fix or accept the leftovers from Step 4 for each language (es-419 done 2026-12-03).
+2. Zip each as `tcResources/<lang>/lexicons/{ugl,uhl}/v0.1_Door43-Catalog/contents.zip`, in the
+   same layout as English: a `content/` folder entry (mode 40755), then the files (mode 100644) in
+   numeric order; Hebrew also gets the English `index.json` (id -> Hebrew word, the same in every
+   language). Without the folder mode the unzipped `content/` can't be opened (found and fixed
+   while packaging es-419). **es-419 packaged as v0.1 on 2026-12-03** (author's choice of version):
+   Greek 942,368 bytes, Hebrew 2,255,022 bytes; unzipped, all 5,408 + 8,674 entries match `out/`.
+3. With the Step 1 build (installed), set the GL to es-419 and check the popups in translationWords,
    translationNotes and wordAlignment: Spanish where translated, English otherwise.
 4. Check that GL selection and the AI suggestions prompt (English gloss) are unchanged with a GL
    lexicon present.
@@ -207,8 +232,8 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
 ## 4. Open questions
 
 1. Who reviews each language, and how big a sample is enough to ship?
-2. Version and source of truth: put the GL lexicons on DCS (e.g. `test_org/es-419_ugl`) like
-   English, or ship only in tcResources? What version number?
+2. Source of truth: put the GL lexicons on DCS (e.g. `test_org/es-419_ugl`) like English, or ship
+   only in tcResources? Version: v0.1 for es-419 (decided 2026-12-03, author).
 3. License/attribution: Dodson is public domain; the Hebrew lexicon is CC BY 4.0 (Open Scriptures).
    The translations need the same attribution, and the About -> Licenses screen may need entries.
 4. Should the scripts move from `temp/` (gitignored) into the repo, e.g. `scripts/lexicons/`?
@@ -224,4 +249,9 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
   re-queued after Russian; after a short mix-up Arabic is paused (14 Greek entries done) and the order
   is es-419 -> ru (author). Later the same day Arabic was moved to DentHolistic and started after
   the 4B fine-tune there finished.
+  is es-419 -> ru (author).
+- 2026-12-03 21:11: es-419 finished (5,408 Greek + 8,674 Hebrew), checked; 1 entry fixed by hand.
+  Russian started.
+- 2026-12-03 21:45: es-419 leftovers fixed by hand (37 entries); wordAlignment lexicon tests added.
+- 2026-12-03 21:55: es-419 packaged as v0.1 in `tcResources/es-419/lexicons/{ugl,uhl}`.
 - 2026-12-04: Arabic done (Greek + Hebrew), checked, and about 75 entries fixed by hand.
