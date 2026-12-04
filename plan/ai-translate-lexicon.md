@@ -1,7 +1,7 @@
 # Plan: AI-translate the original-language lexicons into gateway languages
 
-Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: translation running
-(es-419 done and checked; ru running; Arabic paused); nothing packaged or shipped.
+Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: es-419 packaged in
+tcResources as v0.1 (not yet tested in the app); ru running; Arabic paused.
 
 Goal: give gateway-language (GL) users the Greek and Hebrew lexicon popups in their own language.
 First languages: Latin American Spanish (`es-419`), Arabic (`ar`) and Russian (`ru`). The AI
@@ -173,10 +173,12 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
 ### Step 5. Package and test in the app (to do)
 
 1. Fix or accept the leftovers from Step 4 for each language (es-419 done 2026-12-03).
-2. Zip each as `tcResources/<lang>/lexicons/{ugl,uhl}/<version>_Door43-Catalog/contents.zip`, in
-   the same layout as English (`content/` folder entry, then the files in numeric order).
-   Version: match the English source (`v0.3` Greek, `v0.1` Hebrew) or start at `v0.1` (open
-   question 2).
+2. Zip each as `tcResources/<lang>/lexicons/{ugl,uhl}/v0.1_Door43-Catalog/contents.zip`, in the
+   same layout as English: a `content/` folder entry (mode 40755), then the files (mode 100644) in
+   numeric order; Hebrew also gets the English `index.json` (id -> Hebrew word, the same in every
+   language). Without the folder mode the unzipped `content/` can't be opened (found and fixed
+   while packaging es-419). **es-419 packaged as v0.1 on 2026-12-03** (author's choice of version):
+   Greek 942,368 bytes, Hebrew 2,255,022 bytes; unzipped, all 5,408 + 8,674 entries match `out/`.
 3. With the Step 1 build (installed), set the GL to es-419 and check the popups in translationWords,
    translationNotes and wordAlignment: Spanish where translated, English otherwise.
 4. Check that GL selection and the AI suggestions prompt (English gloss) are unchanged with a GL
@@ -198,8 +200,8 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
 ## 4. Open questions
 
 1. Who reviews each language, and how big a sample is enough to ship?
-2. Version and source of truth: put the GL lexicons on DCS (e.g. `test_org/es-419_ugl`) like
-   English, or ship only in tcResources? What version number?
+2. Source of truth: put the GL lexicons on DCS (e.g. `test_org/es-419_ugl`) like English, or ship
+   only in tcResources? Version: v0.1 for es-419 (decided 2026-12-03, author).
 3. License/attribution: Dodson is public domain; the Hebrew lexicon is CC BY 4.0 (Open Scriptures).
    The translations need the same attribution, and the About -> Licenses screen may need entries.
 4. Should the scripts move from `temp/` (gitignored) into the repo, e.g. `scripts/lexicons/`?
@@ -217,3 +219,4 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
 - 2026-12-03 21:11: es-419 finished (5,408 Greek + 8,674 Hebrew), checked; 1 entry fixed by hand.
   Russian started.
 - 2026-12-03 21:45: es-419 leftovers fixed by hand (37 entries); wordAlignment lexicon tests added.
+- 2026-12-03 21:55: es-419 packaged as v0.1 in `tcResources/es-419/lexicons/{ugl,uhl}`.
