@@ -147,7 +147,8 @@ about 5.5 h (Greek) + 12 h (Hebrew). Arabic may be slower (more tokens per word)
   ("(-er)", "(-ing)", "(-est)", "(-ed)"), e.g. 8217 "bajo(-er, -mente)". "(-s)"/"(-es)" (33+7) are
   also Spanish plural endings.
 
-**es-419 hand fixes (2026-12-03, evening):** 37 entries edited by hand (originals in `backup/es-419-hand/`):
+**es-419 hand fixes (2026-12-03, evening):** 37 entries edited by hand (originals in `backup/es-419-hand/`),
+plus 1270's broken tag fixed earlier, so 38 hand fixes in all:
 - Greek (20): the 18 remaining infinitive glosses put in the first person ("examinar" -> "examino"),
   3855 -> "paso de largo, me voy, desaparezco", 472 `tr.:` back to "me opongo a", and 2853
   "me apegó" (past tense) -> "me apego".
@@ -223,6 +224,23 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
    lexicon present.
 5. Repeat for ar (check right-to-left display of the HTML in the popup) and ru.
 
+### Step 6. Publish on DCS (es-419 done 2026-12-03)
+
+Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl` and
+`temp/es-419_uhl` and pushed by the author. Same layout as `en_ugl`: `manifest.yaml`, `README.md`,
+`<lex>/v0/content/<n>.json` (pretty-printed, as in en_ugl), and `uhl/v0/index.json` for Hebrew.
+- Manifest: language es-419 ("Español (Latin American Spanish)", the es-419 GLT's title), version
+  0.1, CC BY-SA 4.0, checking level 0, source `en ugl 0.3` / `en uhl 0.1`, categories `lex-nt` /
+  `lex-ot` (`en_uhl` says `lex-nt`, which looks wrong). The description says it is a machine
+  translation with 38 hand fixes, not yet reviewed by a Spanish speaker; the Hebrew one keeps the
+  Open Scriptures credit (CC BY 4.0).
+- README: source, how it was made (model, prompt rules, checks, fixes), fields, editing, license.
+  Translation scripts are not included (open question 4).
+- Content matches the tcResources zips. Initial commits: `89989c2` (ugl), `777eb12` (uhl);
+  `master` on DCS matches (checked with `git ls-remote`).
+- Edits from now on: change the DCS repo first, then rebuild the tcResources zip as a new version
+  folder (e.g. `v0.2_Door43-Catalog`) so installed copies update.
+
 ## 3. Risks
 
 - **Machine translation of a reference work.** Fluent output can still be wrong, especially for
@@ -238,8 +256,8 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
 ## 4. Open questions
 
 1. Who reviews each language, and how big a sample is enough to ship?
-2. Source of truth: put the GL lexicons on DCS (e.g. `test_org/es-419_ugl`) like English, or ship
-   only in tcResources? Version: v0.1 for es-419 (decided 2026-12-03, author).
+2. Source of truth: decided 2026-12-03 (author): on DCS like English, version v0.1. es-419 is in
+   https://git.door43.org/test_org/es-419_ugl and https://git.door43.org/test_org/es-419_uhl (see Step 6).
 3. License/attribution: Dodson is public domain; the Hebrew lexicon is CC BY 4.0 (Open Scriptures).
    The translations need the same attribution, and the About -> Licenses screen may need entries.
 4. Should the scripts move from `temp/` (gitignored) into the repo, e.g. `scripts/lexicons/`?
@@ -259,6 +277,7 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
   Russian started.
 - 2026-12-03 21:45: es-419 leftovers fixed by hand (37 entries); wordAlignment lexicon tests added.
 - 2026-12-03 21:55: es-419 packaged as v0.1 in `tcResources/es-419/lexicons/{ugl,uhl}`.
+- 2026-12-03: es-419 repos published on DCS: `test_org/es-419_ugl`, `test_org/es-419_uhl`.
 - 2026-12-04: Arabic done (Greek + Hebrew), checked, and 76 entries fixed by hand.
 - 2026-12-04 06:45: Arabic packaged as v0.1 in `tcResources/ar/lexicons/{ugl,uhl}`; DCS repos
   `ar_ugl`/`ar_uhl` prepared locally (`temp/es-419_lexicons/dcs/`), not yet pushed.
