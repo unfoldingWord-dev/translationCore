@@ -115,7 +115,8 @@ hand, including KJV `Usage:` items and grammar labels.
 | es-419 | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-03 21:11 EST; hand fixes 2026-12-03 |
 | ru | running | queued after Greek | started 2026-12-03 21:11; ETA about 3 pm EST 2026-12-04 |
 | ar | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 02:07 on DentHolistic; see Arabic check below |
-| fa | running | queued after Greek | started 2026-12-04 07:24 on DentHolistic; about 12 h |
+| fa | running | queued after Greek | started 2026-12-04 07:24 on DentHolistic; about 1.8 s/entry |
+| id | queued | queued | starts on DentHolistic when fa finishes (`run_id.sh`, `out-id/`, `run_id.log`) |
 
 Speeds: about 3.6 s per Greek entry and 5 s per Hebrew entry with 8 workers, so each language takes
 about 5.5 h (Greek) + 12 h (Hebrew). Arabic may be slower (more tokens per word).
@@ -215,6 +216,28 @@ errors like Arabic's (620 `pass:` as "می‌گذرم:" before the rule, 8034 KJ
 digits in references; the popup only displays the HTML, so both are fine. Full run started
 2026-12-04 07:24 (`run_fa.sh`, `out-fa/`, `run_fa.log`).
 
+**Persian Greek check (2026-12-04):** 5,408/5,408 (one batch kept returning broken JSON; its 5
+entries were translated one at a time, and the run scripts now do that automatically). Problems
+found: 42 infinitive glosses, 29 with English word order (verb first: "می‌دهم به ازدواج"), 80 starting
+with من, 9 `pass:` not marked passive, 8 names/words half in Latin letters, 3 entries written with
+Arabic ي/ك. The verb rule was sharpened (verb last, no من, no infinitive) and 172 entries
+retranslated into `fix-fa/`: verb glosses right in 137 of 162 (was 11). New versions were taken only
+where they fixed the problem (134); the retranslation broke some other words (331 "curse" ->
+"یک نفره", 4625 -> "سنگ‌لاغ"). The other 38 plus 4 more were fixed by hand, with Old Persian Version
+names (فارص, حصرون, ارام, اپلیون, ابدّون) and 4683 "swaddling clothes" پوشک ("diaper") -> قنداق.
+Originals in `backup/fa-ugl-v1/` (175). `verify.py` is now clean apart from `sinus` and `"de"`
+(also in the English).
+
+**Indonesian (id), 2026-12-04, DentHolistic:** added to `translate_lexicon.py` (labels Arti: /
+Penggunaan: / Asal:, Terjemahan Baru (LAI) names, grammar labels `pasif:`, `medial:`, `trans.:`,
+`intrans.:`, `jmk.:`). Indonesian verbs have no person, so the prompt asks for the plain active verb
+without "aku" ("I loose" -> "melepaskan") and the di- passive for "I am ..." ("disesatkan"), instead
+of the first-person rule used for the other languages (decision to confirm with the author/reviewer).
+`verify.py` detects untranslated English for id with common-word lists, as for es-419 (id uses
+Latin letters). Trial on 15 entries: names (Imanuel, Yesaya, Yudea, 1 Tawarikh, Yosua), labels,
+`pasif:`, Hebrew words and the KJV "base" (hina) right; small errors: 6923 "kecewakan" (for
+"mengecewakan"), "Arabia" (TB: "tanah Arab"), 7417 "Rimmon" (TB: "Rimon"). Full run queued after fa.
+
 **Incident (2026-12-03, about 9:30 am):** LM Studio unloaded `qwen3.8-27b` (other `uw-tw-qwen3-*`
 models were loaded). Every request got HTTP 400 "model not found"; the script gave up on each batch
 after 3 tries, so the rest of es-419 Hebrew and all of ar/ru "finished" in seconds with nothing
@@ -302,3 +325,5 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
   `ar_ugl`/`ar_uhl` prepared locally (`temp/ar_ugl`, `temp/ar_uhl`) and pushed to DCS
   (https://git.door43.org/test_org/ar_ugl, https://git.door43.org/test_org/ar_uhl; author).
 - 2026-12-04 07:20: 82 Arabic Hebrew entries with damaged Hebrew words repaired; Persian run started.
+- 2026-12-04 08:00: Indonesian added and trialled; queued to start when Persian finishes.
+- 2026-12-04 10:25: Persian Greek checked and fixed (175 entries); Persian Hebrew running.
