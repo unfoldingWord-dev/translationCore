@@ -115,6 +115,7 @@ hand, including KJV `Usage:` items and grammar labels.
 | es-419 | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-03 21:11 EST; hand fixes 2026-12-03 |
 | ru | running | queued after Greek | started 2026-12-03 21:11; ETA about 3 pm EST 2026-12-04 |
 | ar | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 02:07 on DentHolistic; see Arabic check below |
+| fa | running | queued after Greek | started 2026-12-04 07:24 on DentHolistic; about 12 h |
 
 Speeds: about 3.6 s per Greek entry and 5 s per Hebrew entry with 8 workers, so each language takes
 about 5.5 h (Greek) + 12 h (Hebrew). Arabic may be slower (more tokens per word).
@@ -170,7 +171,7 @@ reports no missing entries and no tag, Strong's or label problems. Its "mostly E
 Latin letters) missed most real errors, so these extra checks were run by hand: words mixing
 Latin and Arabic letters, Latin words not in the English source, the Greek grammar labels, and
 first-person glosses. All fixes were made by hand (retranslating repeated the same errors);
-originals are in `backup/ar-ugl-v1/` (27) and `backup/ar-uhl-v1/` (49).
+originals are in `backup/ar-ugl-v1/` (27) and `backup/ar-uhl-v1/` (131).
 - Fixed (native review needed):
   - About 37 names half in Latin letters or left in English ("إمmanuel", "كaleb", "jada"),
     rewritten in Smith & Van Dyke spelling (عمانوئيل, كالب, ياداع, أهوليبامة, بعشا, فرمشتا…).
@@ -186,6 +187,11 @@ originals are in `backup/ar-ugl-v1/` (27) and `backup/ar-uhl-v1/` (49).
   - Wrong senses: Hebrew 5827 "help" as نصر, 8273 "mirage" as الوهم, 4294 "chastising" as للتعذيب,
     2011 "Hinnom" as "Ben-Hinnom", 1292 Barachel, 1485 Gur-Baal; Greek 4253 "in front of", 66 "fierce".
   - KJV senses: 2416 "quick" as سريع -> حيّ, 6923 "prevent" as يمنع -> يسبق.
+  - Hebrew words damaged in 82 Hebrew entries (found 2026-12-04 with the new Hebrew/Greek check):
+    letters swapped for Arabic look-alikes ("אָדֹن", "دֹּד") or whole words rewritten in Arabic
+    letters ("לֻבִּי" -> "لُبِّي"). Restored from the English source by script (the quoted Hebrew
+    words in order); 2618 (Hebrew letters חסד for the name Chesed -> حسد) and 6501 by hand. The
+    zip was repackaged; the DCS repo `ar_uhl` needs a new commit and push. es-419 has none.
 - Accepted: 9 length-ratio flags (Arabic is shorter); 6626 × count (English source writes "x").
 - Not checked yet:
   - A wider sample of archaic KJV words: a spot check of 9 found 2 wrong, so expect more.
@@ -194,7 +200,20 @@ originals are in `backup/ar-ugl-v1/` (27) and `backup/ar-uhl-v1/` (49).
   - Vowel marks on first-person verbs: 3089 "I loose" had passive vowels (أُحَلُّ، أُفَكُّ, "I am
     loosed"), fixed to أَحُلُّ، أَفُكُّ. Found by chance; other vowelled verbs may have the same error.
   - Right-to-left display in the popup (Step 5).
-- Before checking ru: add the mixed-script and Latin-word checks to `verify.py`.
+- New checks (2026-12-04): `verify.py` now reports, for ar/fa/ru, words mixing Latin and the target
+  script, Latin words not in the English source, all Latin words, and (fa) Arabic ي/ك.
+  `translate_lexicon.py` `validate()` now also requires every Hebrew and Greek word to come back
+  unchanged (compared after Unicode NFC, since the model often reorders vowel marks), so damaged
+  entries are retried during a run. Copy both scripts to plucky before checking ru.
+
+**Persian (fa), 2026-12-04, DentHolistic:** added to `translate_lexicon.py` (labels معنی: / کاربرد: /
+منشأ:, Old Persian Version names, grammar labels مجهول: / میانه: / متعدی: / لازم: / جمع:, first
+person "می‌گشایم"), with rules for Persian ی/ک, translated Bible book names, `pass:` as the passive
+only, and "ریشه‌ای اصلی" without "یک". Trial on 15 entries: names, labels and first person right;
+errors like Arabic's (620 `pass:` as "می‌گذرم:" before the rule, 8034 KJV "base" as پایه, 6923
+"project" as "predict", a Hebrew letter swapped in 7417). The output uses «» quotes and Persian
+digits in references; the popup only displays the HTML, so both are fine. Full run started
+2026-12-04 07:24 (`run_fa.sh`, `out-fa/`, `run_fa.log`).
 
 **Incident (2026-12-03, about 9:30 am):** LM Studio unloaded `qwen3.8-27b` (other `uw-tw-qwen3-*`
 models were loaded). Every request got HTTP 400 "model not found"; the script gave up on each batch
@@ -282,3 +301,4 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
 - 2026-12-04 06:45: Arabic packaged as v0.1 in `tcResources/ar/lexicons/{ugl,uhl}`; DCS repos
   `ar_ugl`/`ar_uhl` prepared locally (`temp/ar_ugl`, `temp/ar_uhl`) and pushed to DCS
   (https://git.door43.org/test_org/ar_ugl, https://git.door43.org/test_org/ar_uhl; author).
+- 2026-12-04 07:20: 82 Arabic Hebrew entries with damaged Hebrew words repaired; Persian run started.
