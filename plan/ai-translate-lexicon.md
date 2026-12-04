@@ -1,7 +1,8 @@
 # Plan: AI-translate the original-language lexicons into gateway languages
 
 Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: es-419 packaged in
-tcResources on plucky as v0.1 (not yet tested in the app); ru running; Arabic done and checked on DentHolistic (2026-12-04); nothing packaged or shipped.
+tcResources on plucky as v0.1 (not yet tested in the app); ru running; Arabic done, checked and packaged as v0.1 on DentHolistic (2026-12-04), its DCS
+repos not yet pushed; nothing tested in the app or shipped.
 
 Goal: give gateway-language (GL) users the Greek and Hebrew lexicon popups in their own language.
 First languages: Latin American Spanish (`es-419`), Arabic (`ar`) and Russian (`ru`). The AI
@@ -168,7 +169,7 @@ reports no missing entries and no tag, Strong's or label problems. Its "mostly E
 Latin letters) missed most real errors, so these extra checks were run by hand: words mixing
 Latin and Arabic letters, Latin words not in the English source, the Greek grammar labels, and
 first-person glosses. All fixes were made by hand (retranslating repeated the same errors);
-originals are in `backup/ar-ugl-v1/` (26) and `backup/ar-uhl-v1/` (49).
+originals are in `backup/ar-ugl-v1/` (27) and `backup/ar-uhl-v1/` (49).
 - Fixed (native review needed):
   - About 37 names half in Latin letters or left in English ("إمmanuel", "كaleb", "jada"),
     rewritten in Smith & Van Dyke spelling (عمانوئيل, كالب, ياداع, أهوليبامة, بعشا, فرمشتا…).
@@ -189,6 +190,8 @@ originals are in `backup/ar-ugl-v1/` (26) and `backup/ar-uhl-v1/` (49).
   - A wider sample of archaic KJV words: a spot check of 9 found 2 wrong, so expect more.
   - Place names beyond Judea and Arabia.
   - The other Greek abbreviations (`lit.`, `met.`, `subst.`, `acc.`, `gen.`, `dat.`).
+  - Vowel marks on first-person verbs: 3089 "I loose" had passive vowels (أُحَلُّ، أُفَكُّ, "I am
+    loosed"), fixed to أَحُلُّ، أَفُكُّ. Found by chance; other vowelled verbs may have the same error.
   - Right-to-left display in the popup (Step 5).
 - Before checking ru: add the mixed-script and Latin-word checks to `verify.py`.
 
@@ -211,6 +214,9 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
    language). Without the folder mode the unzipped `content/` can't be opened (found and fixed
    while packaging es-419). **es-419 packaged as v0.1 on 2026-12-03** (author's choice of version):
    Greek 942,368 bytes, Hebrew 2,255,022 bytes; unzipped, all 5,408 + 8,674 entries match `out/`.
+   **ar packaged as v0.1 on 2026-12-04** with `temp/es-419_lexicons/package_lexicon.py --lang ar`
+   (same layout; it also writes the DCS repo content to `dcs/<lang>_<lex>/`): Greek 1,014,859
+   bytes, Hebrew 2,412,896 bytes; unzipped, all entries match `out-ar/`.
 3. With the Step 1 build (installed), set the GL to es-419 and check the popups in translationWords,
    translationNotes and wordAlignment: Spanish where translated, English otherwise.
 4. Check that GL selection and the AI suggestions prompt (English gloss) are unchanged with a GL
@@ -249,9 +255,10 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
   re-queued after Russian; after a short mix-up Arabic is paused (14 Greek entries done) and the order
   is es-419 -> ru (author). Later the same day Arabic was moved to DentHolistic and started after
   the 4B fine-tune there finished.
-  is es-419 -> ru (author).
 - 2026-12-03 21:11: es-419 finished (5,408 Greek + 8,674 Hebrew), checked; 1 entry fixed by hand.
   Russian started.
 - 2026-12-03 21:45: es-419 leftovers fixed by hand (37 entries); wordAlignment lexicon tests added.
 - 2026-12-03 21:55: es-419 packaged as v0.1 in `tcResources/es-419/lexicons/{ugl,uhl}`.
-- 2026-12-04: Arabic done (Greek + Hebrew), checked, and about 75 entries fixed by hand.
+- 2026-12-04: Arabic done (Greek + Hebrew), checked, and 76 entries fixed by hand.
+- 2026-12-04 06:45: Arabic packaged as v0.1 in `tcResources/ar/lexicons/{ugl,uhl}`; DCS repos
+  `ar_ugl`/`ar_uhl` prepared locally (`temp/es-419_lexicons/dcs/`), not yet pushed.
