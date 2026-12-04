@@ -1,8 +1,8 @@
 # Plan: AI-translate the original-language lexicons into gateway languages
 
 Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: es-419 packaged in
-tcResources on plucky as v0.1 (not yet tested in the app); ru running; Arabic done, checked and packaged as v0.1 on DentHolistic (2026-12-04), its DCS
-repos not yet pushed; nothing tested in the app or shipped.
+tcResources on plucky as v0.1 (not yet tested in the app); ru running; Arabic done, checked and packaged as v0.1 on DentHolistic (2026-12-04), and pushed to DCS
+(`test_org/ar_ugl`, `ar_uhl`); nothing tested in the app or shipped.
 
 Goal: give gateway-language (GL) users the Greek and Hebrew lexicon popups in their own language.
 First languages: Latin American Spanish (`es-419`), Arabic (`ar`) and Russian (`ru`). The AI
@@ -216,7 +216,7 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
    while packaging es-419). **es-419 packaged as v0.1 on 2026-12-03** (author's choice of version):
    Greek 942,368 bytes, Hebrew 2,255,022 bytes; unzipped, all 5,408 + 8,674 entries match `out/`.
    **ar packaged as v0.1 on 2026-12-04** with `temp/es-419_lexicons/package_lexicon.py --lang ar`
-   (same layout; it also writes the DCS repo content to `dcs/<lang>_<lex>/`): Greek 1,014,859
+   (same layout; it also writes the DCS repo content to `temp/<lang>_<lex>/`): Greek 1,014,859
    bytes, Hebrew 2,412,896 bytes; unzipped, all entries match `out-ar/`.
 3. With the Step 1 build (installed), set the GL to es-419 and check the popups in translationWords,
    translationNotes and wordAlignment: Spanish where translated, English otherwise.
@@ -280,4 +280,5 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
 - 2026-12-03: es-419 repos published on DCS: `test_org/es-419_ugl`, `test_org/es-419_uhl`.
 - 2026-12-04: Arabic done (Greek + Hebrew), checked, and 76 entries fixed by hand.
 - 2026-12-04 06:45: Arabic packaged as v0.1 in `tcResources/ar/lexicons/{ugl,uhl}`; DCS repos
-  `ar_ugl`/`ar_uhl` prepared locally (`temp/es-419_lexicons/dcs/`), not yet pushed.
+  `ar_ugl`/`ar_uhl` prepared locally (`temp/ar_ugl`, `temp/ar_uhl`) and pushed to DCS
+  (https://git.door43.org/test_org/ar_ugl, https://git.door43.org/test_org/ar_uhl; author).
