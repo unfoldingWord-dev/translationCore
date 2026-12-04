@@ -1,7 +1,7 @@
 # Plan: AI-translate the original-language lexicons into gateway languages
 
 Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: es-419 packaged in
-tcResources as v0.1 (not yet tested in the app); ru running; Arabic paused.
+tcResources on plucky as v0.1 (not yet tested in the app); ru running; Arabic done and checked on DentHolistic (2026-12-04); nothing packaged or shipped.
 
 Goal: give gateway-language (GL) users the Greek and Hebrew lexicon popups in their own language.
 First languages: Latin American Spanish (`es-419`), Arabic (`ar`) and Russian (`ru`). The AI
@@ -113,7 +113,7 @@ hand, including KJV `Usage:` items and grammar labels.
 |---|---|---|---|
 | es-419 | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-03 21:11 EST; hand fixes 2026-12-03 |
 | ru | running | queued after Greek | started 2026-12-03 21:11; ETA about 3 pm EST 2026-12-04 |
-| ar | 14/5,408 | 5 trial entries | paused (author); resume with `run_ar.sh` |
+| ar | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 02:07 on DentHolistic; see Arabic check below |
 
 Speeds: about 3.6 s per Greek entry and 5 s per Hebrew entry with 8 workers, so each language takes
 about 5.5 h (Greek) + 12 h (Hebrew). Arabic may be slower (more tokens per word).
@@ -160,6 +160,38 @@ plus 1270's broken tag fixed earlier, so 38 hand fixes in all:
 **Arabic and Russian trial (2026-12-03):** 5 Hebrew entries each (3, 100, 1254, 7307, 8034), all
 valid; labels and Bible terms right (רוּחַ -> ريح … روح / ветер … дух), × and word endings kept.
 Russian gave "× сторона" twice (for "× quarter" and "× side").
+
+**Arabic run and check (2026-12-03/04, DentHolistic):** `temp/` is gitignored, so the work folder
+was copied from plucky with rsync; only `out-ar/` is live there (es-419 and ru stay on plucky).
+Started 14:29 after the 4B fine-tune finished; Greek took 4 h, Hebrew 7.6 h (about 3.2 s/entry).
+All 63 `brief_modern` entries were translated from `brief_modern`. `verify.py --lang ar` now
+reports no missing entries and no tag, Strong's or label problems. Its "mostly English" test (30%
+Latin letters) missed most real errors, so these extra checks were run by hand: words mixing
+Latin and Arabic letters, Latin words not in the English source, the Greek grammar labels, and
+first-person glosses. All fixes were made by hand (retranslating repeated the same errors);
+originals are in `backup/ar-ugl-v1/` (26) and `backup/ar-uhl-v1/` (49).
+- Fixed (native review needed):
+  - About 37 names half in Latin letters or left in English ("إمmanuel", "كaleb", "jada"),
+    rewritten in Smith & Van Dyke spelling (عمانوئيل, كالب, ياداع, أهوليبامة, بعشا, فرمشتا…).
+  - Judea rendered as Judah (يهوذا) in 6 Greek entries -> اليهودية.
+  - "Arabia" left in English (13 entries): العربية in Greek (NT usage, Gal 1:17), بلاد العرب in
+    Hebrew (OT usage, Isa 21:13). Unify if the reviewer prefers.
+  - Bible book names in Hebrew references (Chronicles, Samuel, Joshua) and Usage words Chesed,
+    Mazzoroth left in English.
+  - 5 Hebrew entries with `</i)` for `</i>` (model typo before a "(").
+  - `pass:` read as the verb "pass" (أمرّ, مرّ, انقضاء) in 7 Greek entries (620, 2046, 2137, 3911,
+    4064, 5275, 5594) -> مجهول:; 2664 `intrans:` garbled (لَا زِمٌّ) and "cause to refrain" as أُسَبِّتُ.
+  - Not first person: 1740 مجّدتُ -> أُمجّد, 560 يائس -> أيأس, 606 garbled, 5275 past tense.
+  - Wrong senses: Hebrew 5827 "help" as نصر, 8273 "mirage" as الوهم, 4294 "chastising" as للتعذيب,
+    2011 "Hinnom" as "Ben-Hinnom", 1292 Barachel, 1485 Gur-Baal; Greek 4253 "in front of", 66 "fierce".
+  - KJV senses: 2416 "quick" as سريع -> حيّ, 6923 "prevent" as يمنع -> يسبق.
+- Accepted: 9 length-ratio flags (Arabic is shorter); 6626 × count (English source writes "x").
+- Not checked yet:
+  - A wider sample of archaic KJV words: a spot check of 9 found 2 wrong, so expect more.
+  - Place names beyond Judea and Arabia.
+  - The other Greek abbreviations (`lit.`, `met.`, `subst.`, `acc.`, `gen.`, `dat.`).
+  - Right-to-left display in the popup (Step 5).
+- Before checking ru: add the mixed-script and Latin-word checks to `verify.py`.
 
 **Incident (2026-12-03, about 9:30 am):** LM Studio unloaded `qwen3.8-27b` (other `uw-tw-qwen3-*`
 models were loaded). Every request got HTTP 400 "model not found"; the script gave up on each batch
@@ -233,9 +265,12 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
 - 2026-12-03: es-419 Greek done (5,408), checked and 575 entries retranslated with the revised
   prompt; es-419 Hebrew resumed after the model-unload incident. Arabic briefly put on hold, then
   re-queued after Russian; after a short mix-up Arabic is paused (14 Greek entries done) and the order
+  is es-419 -> ru (author). Later the same day Arabic was moved to DentHolistic and started after
+  the 4B fine-tune there finished.
   is es-419 -> ru (author).
 - 2026-12-03 21:11: es-419 finished (5,408 Greek + 8,674 Hebrew), checked; 1 entry fixed by hand.
   Russian started.
 - 2026-12-03 21:45: es-419 leftovers fixed by hand (37 entries); wordAlignment lexicon tests added.
 - 2026-12-03 21:55: es-419 packaged as v0.1 in `tcResources/es-419/lexicons/{ugl,uhl}`.
 - 2026-12-03: es-419 repos published on DCS: `test_org/es-419_ugl`, `test_org/es-419_uhl`.
+- 2026-12-04: Arabic done (Greek + Hebrew), checked, and about 75 entries fixed by hand.
