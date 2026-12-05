@@ -1,7 +1,8 @@
 # Plan: AI-translate the original-language lexicons into gateway languages
 
 Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: es-419 packaged in
-tcResources on plucky as v0.1 (not yet tested in the app); ru running; Arabic done, checked and packaged as v0.1 on DentHolistic (2026-12-04), and pushed to DCS
+tcResources on plucky as v0.1 (not yet tested in the app); ru done, checked and packaged in tcResources as v0.1 (2026-12-05);
+; Arabic done, checked and packaged as v0.1 on DentHolistic (2026-12-04), and pushed to DCS
 (`test_org/ar_ugl`, `ar_uhl`); nothing tested in the app or shipped.
 
 Goal: give gateway-language (GL) users the Greek and Hebrew lexicon popups in their own language.
@@ -118,7 +119,7 @@ hand, including KJV `Usage:` items and grammar labels.
 | Language | Greek | Hebrew | Notes |
 |---|---|---|---|
 | es-419 | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-03 21:11 EST; hand fixes 2026-12-03 |
-| ru | running | queued after Greek | started 2026-12-03 21:11; ETA about 3 pm EST 2026-12-04 |
+| ru | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-04 17:16 EST on plucky; see Russian check below |
 | ar | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 02:07 on DentHolistic; see Arabic check below |
 | fa | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 17:21 on DentHolistic; packaged v0.1 2026-12-05 |
 | id | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-05 09:45 on DentHolistic (stalled 20:12-04:15); packaged v0.1 |
@@ -267,6 +268,23 @@ entries (-> makanan); 6923 "prevent" -> mendahului. Originals in `backup/id-ugl-
 committed in `temp/`, not yet pushed. Not checked: whether es-419, ar and fa also give KJV "meat"
 as flesh in other entries (fa 396 was fixed).
 
+**Russian check (2026-12-04):** `verify.py --lang ru` plus a scan for English words (3+ Latin
+letters) and for Greek "I ..." glosses rendered as infinitives (-ть/-ти/-чь).
+- First pass: nothing missing, labels right, grammar abbreviations consistent (`перен.:`, `букв.:`,
+  `сред.:`, `страд.:`, `сущ.:`, `мн.:`). Of 1,824 Greek "I ..." glosses, 1,461 start with a first-person verb.
+- Problems: Greek 785-789 came back in English (one bad batch); about 50 entries with leftover
+  English words (often "pieces", also "administrator", "affliction", the whole Usage list of H7368);
+  105 Greek verbs as infinitives; H7617 broken tag `<i>Употребление:</i)`.
+- Fix: retranslated the 154 flagged entries (`fix-ru/`, batches of 3, extra rules via the
+  `LEX_EXTRA_RULES` environment variable); kept the 99 that scored better (originals in
+  `backup/ru-before-fix/`). The model still left "pieces" and some infinitives, so 46 Greek and 12
+  Hebrew entries were fixed by hand (`hand_fix_ru.py`, originals in `backup/ru-hand/`), including
+  H1861 "goad" (was праща "sling", now рожон) and four length-warning entries (698, 1720, 2997, 3716).
+- Accepted: about 70 length-ratio flags (Russian first-person verbs are short); G3972 "Paulus";
+  H6626 × count; English words given as examples in H1993 ('hum') and H4292 ('to dust'); H1861 dor-bawn'.
+- Not checked: the 258 Greek "I ..." glosses whose first word is neither clearly first person nor an
+  infinitive; a wider sample of KJV senses and names. Needs a Russian-speaking reviewer.
+
 **Incident (2026-12-03, about 9:30 am):** LM Studio unloaded `qwen3.8-27b` (other `uw-tw-qwen3-*`
 models were loaded). Every request got HTTP 400 "model not found"; the script gave up on each batch
 after 3 tries, so the rest of es-419 Hebrew and all of ar/ru "finished" in seconds with nothing
@@ -295,7 +313,7 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
    lexicon present.
 5. Repeat for ar (check right-to-left display of the HTML in the popup) and ru.
 
-### Step 6. Publish on DCS (es-419 done 2026-12-03)
+### Step 6. Publish on DCS (es-419 done 2026-12-03, ru done 2026-12-05)
 
 Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl` and
 `temp/es-419_uhl` and pushed by the author. Same layout as `en_ugl`: `manifest.yaml`, `README.md`,
@@ -311,6 +329,12 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
   `master` on DCS matches (checked with `git ls-remote`).
 - Edits from now on: change the DCS repo first, then rebuild the tcResources zip as a new version
   folder (e.g. `v0.2_Door43-Catalog`) so installed copies update.
+
+Russian: `test_org/ru_ugl` and `test_org/ru_uhl`, built the same way in `temp/ru_ugl` and
+`temp/ru_uhl` and pushed by the author. Manifest language `ru` ("Русский (Russian)"), titles
+"Греческий лексикон на русском" / "Еврейский лексикон на русском"; the description and README record
+154 entries translated again and 58 fixed by hand, not yet reviewed by a Russian speaker. Content
+matches the tcResources zips. Initial commits `9b37838` (ugl), `d16df17` (uhl); `master` on DCS matches.
 
 ## 3. Risks
 
@@ -360,5 +384,12 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
 - 2026-12-04 21:30: Persian Hebrew checked and fixed (200 entries); Indonesian Hebrew running.
 - 2026-12-05 04:20: Persian packaged as v0.1 in `tcResources/fa/lexicons/{ugl,uhl}` (Greek 1,042,134
   bytes, Hebrew 2,520,602 bytes; unzipped, all entries match `out-fa/`); DCS repos `fa_ugl`/`fa_uhl`
-  committed in `temp/` and pushed to DCS (https://git.door43.org/test_org/fa_ugl, https://git.door43.org/test_org/fa_uhl; author). Indonesian stalled since 20:12 (LM Studio not responding).
 - 2026-12-05 09:50: Indonesian done, checked (972 entries fixed) and packaged; scripts moved to `scripts/lexicons/`.
+  committed in `temp/` and pushed to DCS (https://git.door43.org/test_org/fa_ugl, https://git.door43.org/test_org/fa_uhl; author).
+- Indonesian stalled since 20:12 (LM Studio not responding).
+- 2026-12-04: Arabic done (Greek + Hebrew), checked, and about 75 entries fixed by hand.
+- 2026-12-04 17:16: Russian done (Greek + Hebrew); 154 entries retranslated with stricter rules, 99
+  improved and kept; 46 Greek + 12 Hebrew fixed by hand.
+- 2026-12-05: ru packaged as v0.1 in `tcResources/ru/lexicons/{ugl,uhl}` (same zip layout as
+  es-419; `uhl/index.json` copied from en).
+- 2026-12-05: ru repos published on DCS: `test_org/ru_ugl`, `test_org/ru_uhl`.
