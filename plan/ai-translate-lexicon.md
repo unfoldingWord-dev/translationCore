@@ -1,7 +1,9 @@
 # Plan: AI-translate the original-language lexicons into gateway languages
 
 Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: es-419 packaged in
-tcResources on plucky as v0.1 (not yet tested in the app); ru done, checked and packaged in tcResources as v0.1 (2026-12-05); Arabic done and checked on DentHolistic (2026-12-04); nothing packaged or shipped.
+tcResources on plucky as v0.1 (not yet tested in the app); ru done, checked and packaged in tcResources as v0.1 (2026-12-05);
+; Arabic done, checked and packaged as v0.1 on DentHolistic (2026-12-04), and pushed to DCS
+(`test_org/ar_ugl`, `ar_uhl`); nothing tested in the app or shipped.
 
 Goal: give gateway-language (GL) users the Greek and Hebrew lexicon popups in their own language.
 First languages: Latin American Spanish (`es-419`), Arabic (`ar`) and Russian (`ru`). The AI
@@ -114,6 +116,8 @@ hand, including KJV `Usage:` items and grammar labels.
 | es-419 | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-03 21:11 EST; hand fixes 2026-12-03 |
 | ru | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-04 17:16 EST on plucky; see Russian check below |
 | ar | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 02:07 on DentHolistic; see Arabic check below |
+| fa | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 17:21 on DentHolistic; packaged v0.1 2026-12-05 |
+| id | 5,408/5,408 | running | started 2026-12-04 17:21 on DentHolistic (`run_id.sh`, `out-id/`, `run_id.log`) |
 
 Speeds: about 3.6 s per Greek entry and 5 s per Hebrew entry with 8 workers, so each language takes
 about 5.5 h (Greek) + 12 h (Hebrew). Arabic may be slower (more tokens per word).
@@ -169,7 +173,7 @@ reports no missing entries and no tag, Strong's or label problems. Its "mostly E
 Latin letters) missed most real errors, so these extra checks were run by hand: words mixing
 Latin and Arabic letters, Latin words not in the English source, the Greek grammar labels, and
 first-person glosses. All fixes were made by hand (retranslating repeated the same errors);
-originals are in `backup/ar-ugl-v1/` (26) and `backup/ar-uhl-v1/` (49).
+originals are in `backup/ar-ugl-v1/` (27) and `backup/ar-uhl-v1/` (131).
 - Fixed (native review needed):
   - About 37 names half in Latin letters or left in English ("إمmanuel", "كaleb", "jada"),
     rewritten in Smith & Van Dyke spelling (عمانوئيل, كالب, ياداع, أهوليبامة, بعشا, فرمشتا…).
@@ -185,13 +189,66 @@ originals are in `backup/ar-ugl-v1/` (26) and `backup/ar-uhl-v1/` (49).
   - Wrong senses: Hebrew 5827 "help" as نصر, 8273 "mirage" as الوهم, 4294 "chastising" as للتعذيب,
     2011 "Hinnom" as "Ben-Hinnom", 1292 Barachel, 1485 Gur-Baal; Greek 4253 "in front of", 66 "fierce".
   - KJV senses: 2416 "quick" as سريع -> حيّ, 6923 "prevent" as يمنع -> يسبق.
+  - Hebrew words damaged in 82 Hebrew entries (found 2026-12-04 with the new Hebrew/Greek check):
+    letters swapped for Arabic look-alikes ("אָדֹن", "دֹּד") or whole words rewritten in Arabic
+    letters ("לֻבִּי" -> "لُبِّي"). Restored from the English source by script (the quoted Hebrew
+    words in order); 2618 (Hebrew letters חסד for the name Chesed -> حسد) and 6501 by hand. The
+    zip was repackaged; the DCS repo `ar_uhl` needs a new commit and push. es-419 has none.
 - Accepted: 9 length-ratio flags (Arabic is shorter); 6626 × count (English source writes "x").
 - Not checked yet:
   - A wider sample of archaic KJV words: a spot check of 9 found 2 wrong, so expect more.
   - Place names beyond Judea and Arabia.
   - The other Greek abbreviations (`lit.`, `met.`, `subst.`, `acc.`, `gen.`, `dat.`).
+  - Vowel marks on first-person verbs: 3089 "I loose" had passive vowels (أُحَلُّ، أُفَكُّ, "I am
+    loosed"), fixed to أَحُلُّ، أَفُكُّ. Found by chance; other vowelled verbs may have the same error.
   - Right-to-left display in the popup (Step 5).
-- Before checking ru: add the mixed-script and Latin-word checks to `verify.py`.
+- New checks (2026-12-04): `verify.py` now reports, for ar/fa/ru, words mixing Latin and the target
+  script, Latin words not in the English source, all Latin words, and (fa) Arabic ي/ك.
+  `translate_lexicon.py` `validate()` now also requires every Hebrew and Greek word to come back
+  unchanged (compared after Unicode NFC, since the model often reorders vowel marks), so damaged
+  entries are retried during a run. Copy both scripts to plucky before checking ru.
+
+**Persian (fa), 2026-12-04, DentHolistic:** added to `translate_lexicon.py` (labels معنی: / کاربرد: /
+منشأ:, Old Persian Version names, grammar labels مجهول: / میانه: / متعدی: / لازم: / جمع:, first
+person "می‌گشایم"), with rules for Persian ی/ک, translated Bible book names, `pass:` as the passive
+only, and "ریشه‌ای اصلی" without "یک". Trial on 15 entries: names, labels and first person right;
+errors like Arabic's (620 `pass:` as "می‌گذرم:" before the rule, 8034 KJV "base" as پایه, 6923
+"project" as "predict", a Hebrew letter swapped in 7417). The output uses «» quotes and Persian
+digits in references; the popup only displays the HTML, so both are fine. Full run started
+2026-12-04 07:24 (`run_fa.sh`, `out-fa/`, `run_fa.log`).
+
+**Persian Greek check (2026-12-04):** 5,408/5,408 (one batch kept returning broken JSON; its 5
+entries were translated one at a time, and the run scripts now do that automatically). Problems
+found: 42 infinitive glosses, 29 with English word order (verb first: "می‌دهم به ازدواج"), 80 starting
+with من, 9 `pass:` not marked passive, 8 names/words half in Latin letters, 3 entries written with
+Arabic ي/ك. The verb rule was sharpened (verb last, no من, no infinitive) and 172 entries
+retranslated into `fix-fa/`: verb glosses right in 137 of 162 (was 11). New versions were taken only
+where they fixed the problem (134); the retranslation broke some other words (331 "curse" ->
+"یک نفره", 4625 -> "سنگ‌لاغ"). The other 38 plus 4 more were fixed by hand, with Old Persian Version
+names (فارص, حصرون, ارام, اپلیون, ابدّون) and 4683 "swaddling clothes" پوشک ("diaper") -> قنداق.
+Originals in `backup/fa-ugl-v1/` (175). `verify.py` is now clean apart from `sinus` and `"de"`
+(also in the English).
+
+**Persian Hebrew check (2026-12-04 evening):** 8,674/8,674 (finished 17:21). Even with the new
+Hebrew/Greek check, 157 entries kept damaged Hebrew words (the third attempt is kept); 156 restored
+from the English by script as for Arabic, 415 by hand (ایل الوهی اسرائیل). Also fixed by hand: about
+25 names half in Latin letters, including accented ones the check missed ("ابیمélec" -> ابیملک;
+`verify.py` now catches accented Latin too, and finds none left in fa or ar), in Old Persian
+Version spelling (ابراهیم, مدیان, منیامین, یاوان, نبوکدرصر, یدعیا, بعلیاداع…); Hades -> هاویه; 9
+entries with Arabic ي/ك; wrong words (4595 "cloak" as مانتو -> ردا, 4334 "plain" as سنگر "trench"
+-> جلگه, 1499 "plunder" as شیرجه "dive" -> غارت, 4216 "constellation" as کهکشان "galaxy"); 7368
+Usage left in English; 7617 `</i)`; 1121, 1323, 8496 ×/Strong's; 396 KJV "meat" as گوشت -> خوراک.
+Originals in `backup/fa-uhl-v1/` (200). Remaining flags: 7 length ratios and 6626 (as in ar).
+
+**Indonesian (id), 2026-12-04, DentHolistic:** added to `translate_lexicon.py` (labels Arti: /
+Penggunaan: / Asal:, Terjemahan Baru (LAI) names, grammar labels `pasif:`, `medial:`, `trans.:`,
+`intrans.:`, `jmk.:`). Indonesian verbs have no person, so the prompt asks for the plain active verb
+without "aku" ("I loose" -> "melepaskan") and the di- passive for "I am ..." ("disesatkan"), instead
+of the first-person rule used for the other languages (decided 2026-12-04, author).
+`verify.py` detects untranslated English for id with common-word lists, as for es-419 (id uses
+Latin letters). Trial on 15 entries: names (Imanuel, Yesaya, Yudea, 1 Tawarikh, Yosua), labels,
+`pasif:`, Hebrew words and the KJV "base" (hina) right; small errors: 6923 "kecewakan" (for
+"mengecewakan"), "Arabia" (TB: "tanah Arab"), 7417 "Rimmon" (TB: "Rimon"). Full run queued after fa.
 
 **Russian check (2026-12-04):** `verify.py --lang ru` plus a scan for English words (3+ Latin
 letters) and for Greek "I ..." glosses rendered as infinitives (-ть/-ти/-чь).
@@ -229,6 +286,9 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
    language). Without the folder mode the unzipped `content/` can't be opened (found and fixed
    while packaging es-419). **es-419 packaged as v0.1 on 2026-12-03** (author's choice of version):
    Greek 942,368 bytes, Hebrew 2,255,022 bytes; unzipped, all 5,408 + 8,674 entries match `out/`.
+   **ar packaged as v0.1 on 2026-12-04** with `temp/es-419_lexicons/package_lexicon.py --lang ar`
+   (same layout; it also writes the DCS repo content to `temp/<lang>_<lex>/`): Greek 1,014,859
+   bytes, Hebrew 2,412,896 bytes; unzipped, all entries match `out-ar/`.
 3. With the Step 1 build (installed), set the GL to es-419 and check the popups in translationWords,
    translationNotes and wordAlignment: Spanish where translated, English otherwise.
 4. Check that GL selection and the AI suggestions prompt (English gloss) are unchanged with a GL
@@ -290,12 +350,22 @@ matches the tcResources zips. Initial commits `9b37838` (ugl), `d16df17` (uhl); 
   re-queued after Russian; after a short mix-up Arabic is paused (14 Greek entries done) and the order
   is es-419 -> ru (author). Later the same day Arabic was moved to DentHolistic and started after
   the 4B fine-tune there finished.
-  is es-419 -> ru (author).
 - 2026-12-03 21:11: es-419 finished (5,408 Greek + 8,674 Hebrew), checked; 1 entry fixed by hand.
   Russian started.
 - 2026-12-03 21:45: es-419 leftovers fixed by hand (37 entries); wordAlignment lexicon tests added.
 - 2026-12-03 21:55: es-419 packaged as v0.1 in `tcResources/es-419/lexicons/{ugl,uhl}`.
 - 2026-12-03: es-419 repos published on DCS: `test_org/es-419_ugl`, `test_org/es-419_uhl`.
+- 2026-12-04: Arabic done (Greek + Hebrew), checked, and 76 entries fixed by hand.
+- 2026-12-04 06:45: Arabic packaged as v0.1 in `tcResources/ar/lexicons/{ugl,uhl}`; DCS repos
+  `ar_ugl`/`ar_uhl` prepared locally (`temp/ar_ugl`, `temp/ar_uhl`) and pushed to DCS
+  (https://git.door43.org/test_org/ar_ugl, https://git.door43.org/test_org/ar_uhl; author).
+- 2026-12-04 07:20: 82 Arabic Hebrew entries with damaged Hebrew words repaired; Persian run started.
+- 2026-12-04 08:00: Indonesian added and trialled; queued to start when Persian finishes.
+- 2026-12-04 10:25: Persian Greek checked and fixed (175 entries); Persian Hebrew running.
+- 2026-12-04 21:30: Persian Hebrew checked and fixed (200 entries); Indonesian Hebrew running.
+- 2026-12-05 04:20: Persian packaged as v0.1 in `tcResources/fa/lexicons/{ugl,uhl}` (Greek 1,042,134
+  bytes, Hebrew 2,520,602 bytes; unzipped, all entries match `out-fa/`); DCS repos `fa_ugl`/`fa_uhl`
+  committed locally in `temp/`, not yet pushed. Indonesian stalled since 20:12 (LM Studio not responding).
 - 2026-12-04: Arabic done (Greek + Hebrew), checked, and about 75 entries fixed by hand.
 - 2026-12-04 17:16: Russian done (Greek + Hebrew); 154 entries retranslated with stricter rules, 99
   improved and kept; 46 Greek + 12 Hebrew fixed by hand.
