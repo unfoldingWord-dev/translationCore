@@ -115,8 +115,8 @@ hand, including KJV `Usage:` items and grammar labels.
 | es-419 | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-03 21:11 EST; hand fixes 2026-12-03 |
 | ru | running | queued after Greek | started 2026-12-03 21:11; ETA about 3 pm EST 2026-12-04 |
 | ar | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 02:07 on DentHolistic; see Arabic check below |
-| fa | running | queued after Greek | started 2026-12-04 07:24 on DentHolistic; about 1.8 s/entry |
-| id | queued | queued | starts on DentHolistic when fa finishes (`run_id.sh`, `out-id/`, `run_id.log`) |
+| fa | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 17:21 on DentHolistic; packaged v0.1 2026-12-05 |
+| id | 5,408/5,408 | running | started 2026-12-04 17:21 on DentHolistic (`run_id.sh`, `out-id/`, `run_id.log`) |
 
 Speeds: about 3.6 s per Greek entry and 5 s per Hebrew entry with 8 workers, so each language takes
 about 5.5 h (Greek) + 12 h (Hebrew). Arabic may be slower (more tokens per word).
@@ -228,11 +228,22 @@ names (فارص, حصرون, ارام, اپلیون, ابدّون) and 4683 "swa
 Originals in `backup/fa-ugl-v1/` (175). `verify.py` is now clean apart from `sinus` and `"de"`
 (also in the English).
 
+**Persian Hebrew check (2026-12-04 evening):** 8,674/8,674 (finished 17:21). Even with the new
+Hebrew/Greek check, 157 entries kept damaged Hebrew words (the third attempt is kept); 156 restored
+from the English by script as for Arabic, 415 by hand (ایل الوهی اسرائیل). Also fixed by hand: about
+25 names half in Latin letters, including accented ones the check missed ("ابیمélec" -> ابیملک;
+`verify.py` now catches accented Latin too, and finds none left in fa or ar), in Old Persian
+Version spelling (ابراهیم, مدیان, منیامین, یاوان, نبوکدرصر, یدعیا, بعلیاداع…); Hades -> هاویه; 9
+entries with Arabic ي/ك; wrong words (4595 "cloak" as مانتو -> ردا, 4334 "plain" as سنگر "trench"
+-> جلگه, 1499 "plunder" as شیرجه "dive" -> غارت, 4216 "constellation" as کهکشان "galaxy"); 7368
+Usage left in English; 7617 `</i)`; 1121, 1323, 8496 ×/Strong's; 396 KJV "meat" as گوشت -> خوراک.
+Originals in `backup/fa-uhl-v1/` (200). Remaining flags: 7 length ratios and 6626 (as in ar).
+
 **Indonesian (id), 2026-12-04, DentHolistic:** added to `translate_lexicon.py` (labels Arti: /
 Penggunaan: / Asal:, Terjemahan Baru (LAI) names, grammar labels `pasif:`, `medial:`, `trans.:`,
 `intrans.:`, `jmk.:`). Indonesian verbs have no person, so the prompt asks for the plain active verb
 without "aku" ("I loose" -> "melepaskan") and the di- passive for "I am ..." ("disesatkan"), instead
-of the first-person rule used for the other languages (decision to confirm with the author/reviewer).
+of the first-person rule used for the other languages (decided 2026-12-04, author).
 `verify.py` detects untranslated English for id with common-word lists, as for es-419 (id uses
 Latin letters). Trial on 15 entries: names (Imanuel, Yesaya, Yudea, 1 Tawarikh, Yosua), labels,
 `pasif:`, Hebrew words and the KJV "base" (hina) right; small errors: 6923 "kecewakan" (for
@@ -327,3 +338,7 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
 - 2026-12-04 07:20: 82 Arabic Hebrew entries with damaged Hebrew words repaired; Persian run started.
 - 2026-12-04 08:00: Indonesian added and trialled; queued to start when Persian finishes.
 - 2026-12-04 10:25: Persian Greek checked and fixed (175 entries); Persian Hebrew running.
+- 2026-12-04 21:30: Persian Hebrew checked and fixed (200 entries); Indonesian Hebrew running.
+- 2026-12-05 04:20: Persian packaged as v0.1 in `tcResources/fa/lexicons/{ugl,uhl}` (Greek 1,042,134
+  bytes, Hebrew 2,520,602 bytes; unzipped, all entries match `out-fa/`); DCS repos `fa_ugl`/`fa_uhl`
+  committed locally in `temp/`, not yet pushed. Indonesian stalled since 20:12 (LM Studio not responding).
