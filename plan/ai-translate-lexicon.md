@@ -341,4 +341,4 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
 - 2026-12-04 21:30: Persian Hebrew checked and fixed (200 entries); Indonesian Hebrew running.
 - 2026-12-05 04:20: Persian packaged as v0.1 in `tcResources/fa/lexicons/{ugl,uhl}` (Greek 1,042,134
   bytes, Hebrew 2,520,602 bytes; unzipped, all entries match `out-fa/`); DCS repos `fa_ugl`/`fa_uhl`
-  committed locally in `temp/`, not yet pushed. Indonesian stalled since 20:12 (LM Studio not responding).
+  committed in `temp/` and pushed to DCS (https://git.door43.org/test_org/fa_ugl, https://git.door43.org/test_org/fa_uhl; author). Indonesian stalled since 20:12 (LM Studio not responding).
