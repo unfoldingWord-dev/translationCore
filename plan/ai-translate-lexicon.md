@@ -235,7 +235,7 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
    lexicon present.
 5. Repeat for ar (check right-to-left display of the HTML in the popup) and ru.
 
-### Step 6. Publish on DCS (es-419 done 2026-12-03)
+### Step 6. Publish on DCS (es-419 done 2026-12-03, ru done 2026-12-05)
 
 Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl` and
 `temp/es-419_uhl` and pushed by the author. Same layout as `en_ugl`: `manifest.yaml`, `README.md`,
@@ -251,6 +251,12 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
   `master` on DCS matches (checked with `git ls-remote`).
 - Edits from now on: change the DCS repo first, then rebuild the tcResources zip as a new version
   folder (e.g. `v0.2_Door43-Catalog`) so installed copies update.
+
+Russian: `test_org/ru_ugl` and `test_org/ru_uhl`, built the same way in `temp/ru_ugl` and
+`temp/ru_uhl` and pushed by the author. Manifest language `ru` ("Русский (Russian)"), titles
+"Греческий лексикон на русском" / "Еврейский лексикон на русском"; the description and README record
+154 entries translated again and 58 fixed by hand, not yet reviewed by a Russian speaker. Content
+matches the tcResources zips. Initial commits `9b37838` (ugl), `d16df17` (uhl); `master` on DCS matches.
 
 ## 3. Risks
 
@@ -294,4 +300,5 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
 - 2026-12-04 17:16: Russian done (Greek + Hebrew); 154 entries retranslated with stricter rules, 99
   improved and kept; 46 Greek + 12 Hebrew fixed by hand.
 - 2026-12-05: ru packaged as v0.1 in `tcResources/ru/lexicons/{ugl,uhl}` (same zip layout as
-  es-419; `uhl/index.json` copied from en). Not on DCS yet.
+  es-419; `uhl/index.json` copied from en).
+- 2026-12-05: ru repos published on DCS: `test_org/ru_ugl`, `test_org/ru_uhl`.
