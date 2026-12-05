@@ -1,7 +1,7 @@
 # Plan: AI-translate the original-language lexicons into gateway languages
 
 Started 2026-12-01 on branch `feature-mcleanb-add-suggestions-support`. Status: es-419 packaged in
-tcResources on plucky as v0.1 (not yet tested in the app); ru running; Arabic done and checked on DentHolistic (2026-12-04); nothing packaged or shipped.
+tcResources on plucky as v0.1 (not yet tested in the app); ru done, checked and packaged in tcResources as v0.1 (2026-12-05); Arabic done and checked on DentHolistic (2026-12-04); nothing packaged or shipped.
 
 Goal: give gateway-language (GL) users the Greek and Hebrew lexicon popups in their own language.
 First languages: Latin American Spanish (`es-419`), Arabic (`ar`) and Russian (`ru`). The AI
@@ -112,7 +112,7 @@ hand, including KJV `Usage:` items and grammar labels.
 | Language | Greek | Hebrew | Notes |
 |---|---|---|---|
 | es-419 | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-03 21:11 EST; hand fixes 2026-12-03 |
-| ru | running | queued after Greek | started 2026-12-03 21:11; ETA about 3 pm EST 2026-12-04 |
+| ru | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-04 17:16 EST on plucky; see Russian check below |
 | ar | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 02:07 on DentHolistic; see Arabic check below |
 
 Speeds: about 3.6 s per Greek entry and 5 s per Hebrew entry with 8 workers, so each language takes
@@ -192,6 +192,23 @@ originals are in `backup/ar-ugl-v1/` (26) and `backup/ar-uhl-v1/` (49).
   - The other Greek abbreviations (`lit.`, `met.`, `subst.`, `acc.`, `gen.`, `dat.`).
   - Right-to-left display in the popup (Step 5).
 - Before checking ru: add the mixed-script and Latin-word checks to `verify.py`.
+
+**Russian check (2026-12-04):** `verify.py --lang ru` plus a scan for English words (3+ Latin
+letters) and for Greek "I ..." glosses rendered as infinitives (-ть/-ти/-чь).
+- First pass: nothing missing, labels right, grammar abbreviations consistent (`перен.:`, `букв.:`,
+  `сред.:`, `страд.:`, `сущ.:`, `мн.:`). Of 1,824 Greek "I ..." glosses, 1,461 start with a first-person verb.
+- Problems: Greek 785-789 came back in English (one bad batch); about 50 entries with leftover
+  English words (often "pieces", also "administrator", "affliction", the whole Usage list of H7368);
+  105 Greek verbs as infinitives; H7617 broken tag `<i>Употребление:</i)`.
+- Fix: retranslated the 154 flagged entries (`fix-ru/`, batches of 3, extra rules via the
+  `LEX_EXTRA_RULES` environment variable); kept the 99 that scored better (originals in
+  `backup/ru-before-fix/`). The model still left "pieces" and some infinitives, so 46 Greek and 12
+  Hebrew entries were fixed by hand (`hand_fix_ru.py`, originals in `backup/ru-hand/`), including
+  H1861 "goad" (was праща "sling", now рожон) and four length-warning entries (698, 1720, 2997, 3716).
+- Accepted: about 70 length-ratio flags (Russian first-person verbs are short); G3972 "Paulus";
+  H6626 × count; English words given as examples in H1993 ('hum') and H4292 ('to dust'); H1861 dor-bawn'.
+- Not checked: the 258 Greek "I ..." glosses whose first word is neither clearly first person nor an
+  infinitive; a wider sample of KJV senses and names. Needs a Russian-speaking reviewer.
 
 **Incident (2026-12-03, about 9:30 am):** LM Studio unloaded `qwen3.8-27b` (other `uw-tw-qwen3-*`
 models were loaded). Every request got HTTP 400 "model not found"; the script gave up on each batch
@@ -274,3 +291,7 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
 - 2026-12-03 21:55: es-419 packaged as v0.1 in `tcResources/es-419/lexicons/{ugl,uhl}`.
 - 2026-12-03: es-419 repos published on DCS: `test_org/es-419_ugl`, `test_org/es-419_uhl`.
 - 2026-12-04: Arabic done (Greek + Hebrew), checked, and about 75 entries fixed by hand.
+- 2026-12-04 17:16: Russian done (Greek + Hebrew); 154 entries retranslated with stricter rules, 99
+  improved and kept; 46 Greek + 12 Hebrew fixed by hand.
+- 2026-12-05: ru packaged as v0.1 in `tcResources/ru/lexicons/{ugl,uhl}` (same zip layout as
+  es-419; `uhl/index.json` copied from en). Not on DCS yet.
