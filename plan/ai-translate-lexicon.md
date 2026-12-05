@@ -72,7 +72,8 @@ in the trials, and thinking would make the job take weeks.
 
 ### Step 3. Prompt (done; revised 2026-12-03)
 
-Script: `temp/es-419_lexicons/translate_lexicon.py` (`--lang es-419|ar|ru`). The system prompt is
+Script: `scripts/lexicons/translate_lexicon.py` (`--lang es-419|ar|fa|id|ru`; moved from
+`temp/es-419_lexicons/` on 2026-12-05, see `scripts/lexicons/README.md`). The system prompt is
 the same for every batch (so LM Studio can reuse its prompt cache); entries go in the user message
 as JSON `{id: {brief, long}}`, and the reply must be the same JSON. Rules:
 
@@ -103,7 +104,11 @@ Work folder `temp/es-419_lexicons/` (gitignored):
 `run_queue.sh` (es-419 -> ar -> ru, Greek then Hebrew; resumable), `run_after_es.sh` (es-419 ->
 ru -> ar; stopped), `run_ar.sh` (Arabic only; stopped), `run_es_ru.sh` (es-419 -> ru; running since
 2026-12-03 13:58), `run_queue.log`, `run_after_es.log`, `run_ar.log`, `run_es_ru.log`,
-`out*/<lex>/translate.log` (per batch: time, tokens, problems), `verify.py`.
+`out*/<lex>/translate.log` (per batch: time, tokens, problems), `verify.py`. Since 2026-12-05 the
+scripts are in `scripts/lexicons/` (`translate_lexicon.py`, `verify.py`, `package_lexicon.py`,
+`run_lexicon.sh <lang>`); the work folder keeps only data and logs, and the per-language `run_*.sh`
+scripts were removed. `verify.py` now compares Greek with `src/ugl` (applying `brief_modern`) instead
+of the older copy in `input/ugl` (same results for es-419, ar, fa and id).
 
 `verify.py --lang <lang>` checks: every entry present, no extras, the structure checks above,
 entries identical to English, entries that are mostly English (es-419: English vs Spanish common
@@ -116,7 +121,7 @@ hand, including KJV `Usage:` items and grammar labels.
 | ru | running | queued after Greek | started 2026-12-03 21:11; ETA about 3 pm EST 2026-12-04 |
 | ar | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 02:07 on DentHolistic; see Arabic check below |
 | fa | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 17:21 on DentHolistic; packaged v0.1 2026-12-05 |
-| id | 5,408/5,408 | running | started 2026-12-04 17:21 on DentHolistic (`run_id.sh`, `out-id/`, `run_id.log`) |
+| id | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-05 09:45 on DentHolistic (stalled 20:12-04:15); packaged v0.1 |
 
 Speeds: about 3.6 s per Greek entry and 5 s per Hebrew entry with 8 workers, so each language takes
 about 5.5 h (Greek) + 12 h (Hebrew). Arabic may be slower (more tokens per word).
@@ -249,6 +254,19 @@ Latin letters). Trial on 15 entries: names (Imanuel, Yesaya, Yudea, 1 Tawarikh, 
 `pasif:`, Hebrew words and the KJV "base" (hina) right; small errors: 6923 "kecewakan" (for
 "mengecewakan"), "Arabia" (TB: "tanah Arab"), 7417 "Rimmon" (TB: "Rimon"). Full run queued after fa.
 
+**Indonesian check (2026-12-05):** 8,674/8,674 Hebrew; the run stalled from 20:12 to 04:15 because LM
+Studio stopped answering (requests timed out); ejecting the model restarted it. Much cleaner than
+ar/fa, since Latin letters can't be swapped for look-alikes: 1 changed Hebrew word (8070), 2 `</i)`,
+1 Greek entry left in English (4101). But the model put "aku" before 871 of 1,824 Greek verb
+glosses despite the plain-verb rule; it was removed by script (892 entries). A word check (English
+words that also occur in the English entry) found Bible words left in English, replaced in 63
+entries with the Terjemahan Baru terms (linen -> lenan, cedar -> aras, eunuch -> sida-sida, hyssop
+-> hisop, alabaster -> pualam…), and "meat" given as daging (flesh) where the KJV means food in 12
+entries (-> makanan); 6923 "prevent" -> mendahului. Originals in `backup/id-ugl-v1/` (907) and
+`backup/id-uhl-v1/` (65). Packaged as v0.1 (`tcResources/id/lexicons/`); DCS repos `id_ugl`/`id_uhl`
+committed in `temp/`, not yet pushed. Not checked: whether es-419, ar and fa also give KJV "meat"
+as flesh in other entries (fa 396 was fixed).
+
 **Incident (2026-12-03, about 9:30 am):** LM Studio unloaded `qwen3.8-27b` (other `uw-tw-qwen3-*`
 models were loaded). Every request got HTTP 400 "model not found"; the script gave up on each batch
 after 3 tries, so the rest of es-419 Hebrew and all of ar/ru "finished" in seconds with nothing
@@ -268,7 +286,7 @@ written, and the run printed "ALL DONE". Nothing written was lost. Fixes:
    language). Without the folder mode the unzipped `content/` can't be opened (found and fixed
    while packaging es-419). **es-419 packaged as v0.1 on 2026-12-03** (author's choice of version):
    Greek 942,368 bytes, Hebrew 2,255,022 bytes; unzipped, all 5,408 + 8,674 entries match `out/`.
-   **ar packaged as v0.1 on 2026-12-04** with `temp/es-419_lexicons/package_lexicon.py --lang ar`
+   **ar packaged as v0.1 on 2026-12-04** with `package_lexicon.py --lang ar` (now in `scripts/lexicons/`)
    (same layout; it also writes the DCS repo content to `temp/<lang>_<lex>/`): Greek 1,014,859
    bytes, Hebrew 2,412,896 bytes; unzipped, all entries match `out-ar/`.
 3. With the Step 1 build (installed), set the GL to es-419 and check the popups in translationWords,
@@ -313,7 +331,8 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
    https://git.door43.org/test_org/es-419_ugl and https://git.door43.org/test_org/es-419_uhl (see Step 6).
 3. License/attribution: Dodson is public domain; the Hebrew lexicon is CC BY 4.0 (Open Scriptures).
    The translations need the same attribution, and the About -> Licenses screen may need entries.
-4. Should the scripts move from `temp/` (gitignored) into the repo, e.g. `scripts/lexicons/`?
+4. ~~Should the scripts move from `temp/` into the repo?~~ Moved to `scripts/lexicons/` (2026-12-05,
+   author). plucky still has an older copy for the ru run.
 5. More languages later: which GLs, and is a smaller/faster model good enough?
 
 ## Results
@@ -342,3 +361,4 @@ Repos `test_org/es-419_ugl` and `test_org/es-419_uhl`, built in `temp/es-419_ugl
 - 2026-12-05 04:20: Persian packaged as v0.1 in `tcResources/fa/lexicons/{ugl,uhl}` (Greek 1,042,134
   bytes, Hebrew 2,520,602 bytes; unzipped, all entries match `out-fa/`); DCS repos `fa_ugl`/`fa_uhl`
   committed in `temp/` and pushed to DCS (https://git.door43.org/test_org/fa_ugl, https://git.door43.org/test_org/fa_uhl; author). Indonesian stalled since 20:12 (LM Studio not responding).
+- 2026-12-05 09:50: Indonesian done, checked (972 entries fixed) and packaged; scripts moved to `scripts/lexicons/`.
