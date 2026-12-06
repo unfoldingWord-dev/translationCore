@@ -121,7 +121,7 @@ hand, including KJV `Usage:` items and grammar labels.
 | es-419 | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-03 21:11 EST; hand fixes 2026-12-03 |
 | ru | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-04 17:16 EST on plucky; see Russian check below |
 | ar | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 02:07 on DentHolistic; see Arabic check below |
-| kn | running | queued after Greek | started 2026-12-05 05:37 EST on plucky (`out-kn/`, log `run_kn.log`); stopped by the IDE crash 05:46-06:01 and by an LM Studio stall 09:06-10:45; since 10:47 run with `scripts/lexicons/run_lexicon.sh kn` |
+| kn | 5,408/5,408, checked, not fixed | 7,775/8,674, stopped | dropped for now 2026-12-06 (author): about 1 gloss in 5 wrong (see Kannada Greek check); output kept in `out-kn/`, resumable |
 | fa | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 17:21 on DentHolistic; packaged v0.1 2026-12-05 |
 | id | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-05 09:45 on DentHolistic (stalled 20:12-04:15); packaged v0.1 |
 
@@ -269,6 +269,20 @@ entries (-> makanan); 6923 "prevent" -> mendahului. Originals in `backup/id-ugl-
 committed in `temp/`, not yet pushed. Not checked: whether es-419, ar and fa also give KJV "meat"
 as flesh in other entries (fa 396 was fixed).
 
+**Kannada Greek check (2026-12-06, not fixed yet):** 5,408/5,408. `verify.py`: 2 names half in Latin
+letters (3637 "ಎighth", 5226 "ಸurrender"), 4722 "concealing" left in English, 130 length ratios. Scans:
+- `pass:` read as "go"/"pass" (ಹೋಗು:, ಹಾದುಹೋಗು:, ದಾಟುತ್ತೇನೆ:) in 10 entries (522, 620, 635, 2137, 3911,
+  4035, 4097, 4301, 5080, 5275), as in ar/fa. The other labels are consistent.
+- ನಾನು ("I") added before a first-person verb in 169 brief and 254 long glosses despite the rule
+  (can be removed by script, as "aku" was for id); 26 verb glosses not first person, some of them
+  natural Kannada (dative ನನಗೆ ...).
+- 89 glosses repeat a word where the English has two different ones (23 ಕೋಪಗೊಳ್ಳುತ್ತೇನೆ twice).
+- Wrong meanings are much more common than in the other languages: in a random sample of 40 glosses,
+  about 9 are wrong or poor, e.g. 1497 "false god" -> ಕುಡುಕ ದೇವರು ("drunkard god"), 3909 "I chance to
+  meet" -> ಕಾಸ್ಮಿಕವಾಗಿ ("cosmically"), 693 "made of silver" -> ರೂಪಾಳಿ (not a word; ಬೆಳ್ಳಿ), 4760 "camp"
+  transliterated, 252 "salty" -> ಮಿಂಚಿನ, 2531 "just as" -> "however", 3525 "sober" -> "appropriate".
+  At that rate hand fixing isn't practical; this needs a better model for Kannada or a full native review.
+
 **Russian check (2026-12-04):** `verify.py --lang ru` plus a scan for English words (3+ Latin
 letters) and for Greek "I ..." glosses rendered as infinitives (-ть/-ти/-чь).
 - First pass: nothing missing, labels right, grammar abbreviations consistent (`перен.:`, `букв.:`,
@@ -407,3 +421,8 @@ matches the tcResources zips. Initial commits `9b37838` (ugl), `d16df17` (uhl); 
   model was ejected in LM Studio (author). Kannada (`LANGS['kn']` with its `extra` rules, `verify.py`
   labels and script range) added to `scripts/lexicons/`; the prompt is identical to the one the run
   started with. The run was switched to `scripts/lexicons/run_lexicon.sh kn` (3,327 Greek entries done).
+- 2026-12-06 05:11: Kannada Hebrew stalled 02:45-05:10 (model reloaded, author). Added
+  `scripts/lexicons/lmstudio_watchdog.sh` (unloads the model after 20 min with no new entry; JIT
+  loading brings it back); running for kn. Kannada Greek checked: about 1 gloss in 5 wrong in a sample.
+- 2026-12-06: Kannada dropped for now (author) because of the meaning errors; run and watchdog stopped,
+  output kept in `out-kn/` (Greek complete, Hebrew partial). Revisit with a better model.

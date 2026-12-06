@@ -34,7 +34,16 @@ The data lives in a gitignored work folder, `temp/es-419_lexicons/` by default (
    English (fields, HTML tags, Strong's numbers, ×, Hebrew/Greek words, length) and retried up to 3
    times; the third attempt is kept even if it still fails, so always run step 2.
    If LM Studio stops answering (requests time out, nothing is written), eject the model in LM
-   Studio; the run continues once it reloads.
+   Studio; the run continues once it reloads. To do this automatically, start the watchdog next
+   to the run:
+
+   ```
+   nohup scripts/lexicons/lmstudio_watchdog.sh <lang> >> temp/es-419_lexicons/watchdog_<lang>.log 2>&1 &
+   ```
+
+   Every 5 min it checks for new entries; after 20 min with none it unloads the model with `lms`
+   and sends one small request to load it again. It exits when the run ends. `CHECK` and `STALL`
+   (seconds) change the timings.
 
 2. **Check:** `python3 scripts/lexicons/verify.py --lang <lang>`, then read the report. Problems
    found in earlier languages that the checks flag, or that are worth searching for:
