@@ -73,7 +73,7 @@ in the trials, and thinking would make the job take weeks.
 
 ### Step 3. Prompt (done; revised 2026-12-03)
 
-Script: `scripts/lexicons/translate_lexicon.py` (`--lang es-419|ar|fa|id|ru`; moved from
+Script: `scripts/lexicons/translate_lexicon.py` (`--lang es-419|ar|fa|id|kn|ru`; moved from
 `temp/es-419_lexicons/` on 2026-12-05, see `scripts/lexicons/README.md`). The system prompt is
 the same for every batch (so LM Studio can reuse its prompt cache); entries go in the user message
 as JSON `{id: {brief, long}}`, and the reply must be the same JSON. Rules:
@@ -121,6 +121,7 @@ hand, including KJV `Usage:` items and grammar labels.
 | es-419 | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-03 21:11 EST; hand fixes 2026-12-03 |
 | ru | 5,408/5,408, verified | 8,674/8,674, verified | finished 2026-12-04 17:16 EST on plucky; see Russian check below |
 | ar | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 02:07 on DentHolistic; see Arabic check below |
+| kn | running | queued after Greek | started 2026-12-05 05:37 EST on plucky (`out-kn/`, log `run_kn.log`); stopped by the IDE crash 05:46-06:01 and by an LM Studio stall 09:06-10:45; since 10:47 run with `scripts/lexicons/run_lexicon.sh kn` |
 | fa | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-04 17:21 on DentHolistic; packaged v0.1 2026-12-05 |
 | id | 5,408/5,408, verified | 8,674/8,674, verified | done 2026-12-05 09:45 on DentHolistic (stalled 20:12-04:15); packaged v0.1 |
 
@@ -356,7 +357,7 @@ matches the tcResources zips. Initial commits `9b37838` (ugl), `d16df17` (uhl); 
 3. License/attribution: Dodson is public domain; the Hebrew lexicon is CC BY 4.0 (Open Scriptures).
    The translations need the same attribution, and the About -> Licenses screen may need entries.
 4. ~~Should the scripts move from `temp/` into the repo?~~ Moved to `scripts/lexicons/` (2026-12-05,
-   author). plucky still has an older copy for the ru run.
+   author). Kannada added to them the same day; the older copies in plucky's work folder are no longer used.
 5. More languages later: which GLs, and is a smaller/faster model good enough?
 
 ## Results
@@ -393,3 +394,16 @@ matches the tcResources zips. Initial commits `9b37838` (ugl), `d16df17` (uhl); 
 - 2026-12-05: ru packaged as v0.1 in `tcResources/ru/lexicons/{ugl,uhl}` (same zip layout as
   es-419; `uhl/index.json` copied from en).
 - 2026-12-05: ru repos published on DCS: `test_org/ru_ugl`, `test_org/ru_uhl`.
+- 2026-12-05: Kannada (`kn`) added (author). Settings in `translate_lexicon.py` (labels ಅರ್ಥ / ಬಳಕೆ / ಮೂಲ,
+  Kannada Bible (BSI) names, Kannada grammar terms) plus Kannada-only rules (`extra`): no separate
+  word for "I" (the first trial put ನಿನ್ನದು "yours" before every Greek verb), keep synonyms distinct,
+  `"H24" ಇದರಿಂದ` for "from", no transliterated English. Trial of 10 entries (`trial-kn`, `trial-kn2`):
+  structure fine, but some wrong meanings (H100 "rush" as ಕಾಳು "grain", G1556 "avenge" as ಪೋಷಿಸು
+  "nourish"), so Kannada needs a native reviewer more than es-419/ru. My Kannada label and grammar-term
+  choices also need checking by a Kannada speaker. Full run started 05:37 EST.
+- 2026-12-05 06:01: Kannada run had stopped at 05:46 when the IDE crashed (154 Greek entries done);
+  restarted with `nohup` so it no longer depends on the IDE session.
+- 2026-12-05 10:47: Kannada stalled from 09:06 (every request timed out, as with Indonesian) until the
+  model was ejected in LM Studio (author). Kannada (`LANGS['kn']` with its `extra` rules, `verify.py`
+  labels and script range) added to `scripts/lexicons/`; the prompt is identical to the one the run
+  started with. The run was switched to `scripts/lexicons/run_lexicon.sh kn` (3,327 Greek entries done).

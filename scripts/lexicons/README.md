@@ -4,7 +4,7 @@ Machine-translate the English Greek (`ugl`) and Hebrew (`uhl`) lexicons into a g
 check the result, and package it for translationCore and DCS. Background, decisions and per-language
 results are in [plan/ai-translate-lexicon.md](../../plan/ai-translate-lexicon.md).
 
-Languages set up so far: `es-419`, `ar`, `fa`, `id`, `ru`. A new language needs an entry in `LANGS`
+Languages set up so far: `es-419`, `ar`, `fa`, `id`, `kn`, `ru`. A new language needs an entry in `LANGS`
 in `translate_lexicon.py` and `LABELS` (and, for a non-Latin script, `SCRIPT`) in `verify.py`.
 
 ## Work folder

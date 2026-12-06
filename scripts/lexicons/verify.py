@@ -26,13 +26,14 @@ LABELS = {
     'ru': ('<i>Значение:</i>', '<i>Употребление:</i>', '<i>Происхождение:</i>'),
     'fa': ('<i>معنی:</i>', '<i>کاربرد:</i>', '<i>منشأ:</i>'),
     'id': ('<i>Arti:</i>', '<i>Penggunaan:</i>', '<i>Asal:</i>'),
+    'kn': ('<i>ಅರ್ಥ:</i>', '<i>ಬಳಕೆ:</i>', '<i>ಮೂಲ:</i>'),
 }
 EN_LABELS = ('<i>Meaning:</i>', '<i>Usage:</i>', '<i>Source:</i>')
-SCRIPT = {'ar': r'[\u0600-\u06FF]', 'fa': r'[\u0600-\u06FF]', 'ru': r'[\u0400-\u04FF]'}
+SCRIPT = {'ar': r'[\u0600-\u06FF]', 'fa': r'[\u0600-\u06FF]', 'ru': r'[\u0400-\u04FF]', 'kn': r'[\u0C80-\u0CFF]'}
 
 
 def mixed_words(text, lang):
-    """words that mix Latin letters with the target script, e.g. "إمmanuel" (ar/fa/ru only)"""
+    """words that mix Latin letters with the target script, e.g. "إمmanuel" (non-Latin-script languages)"""
     s = SCRIPT[lang]
     text = re.sub(r'<[^>]+>', ' ', text)
     L = 'A-Za-z\u00C0-\u024F'  # Latin, including accented letters ("ابیمélec")
@@ -40,14 +41,14 @@ def mixed_words(text, lang):
 
 
 def new_latin_words(text, src_text):
-    """Latin words (2+ letters) in the output that are not in the English source, e.g. a garbled "jada" (ar/fa/ru only)"""
+    """Latin words (2+ letters) in the output that are not in the English source, e.g. a garbled "jada" (non-Latin-script languages)"""
     src = src_text.lower()
     text = re.sub(r'<[^>]+>', ' ', text)
     return [w for w in re.findall(r'[A-Za-z]{2,}', text) if not re.fullmatch(r'[HG]\d+', w) and w.lower() not in src]
 
 
 def latin_words(text):
-    """all Latin words (2+ letters); English words copied from the source show up here (ar/fa/ru only)"""
+    """all Latin words (2+ letters); English words copied from the source show up here (non-Latin-script languages)"""
     return [w for w in re.findall(r'[A-Za-z]{2,}', re.sub(r'<[^>]+>', ' ', text)) if not re.fullmatch(r'[HG]\d+', w)]
 
 

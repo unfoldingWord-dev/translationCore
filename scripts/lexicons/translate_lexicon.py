@@ -93,6 +93,24 @@ LANGS = {
                      '"figuratively" -> "secara kiasan", "literally" -> "secara harfiah", "properly" -> "sebenarnya". '
                      'Translate Bible book names in references (e.g. "1 Chronicles 6:62" -> "1 Tawarikh 6:62", "2 Samuel" -> "2 Samuel", '
                      '"Joshua" -> "Yosua")'),
+    'kn': dict(name='Kannada (kn)', short='Kannada', meaning='ಅರ್ಥ:', usage='ಬಳಕೆ:', source='ಮೂಲ:',
+               bible='Kannada Bible (BSI)',
+               names='Jerusalem -> ಯೆರೂಸಲೇಮ್, Moses -> ಮೋಶೆ, Joppa -> ಯೊಪ್ಪ',
+               kjv='"discomfit" = ಸೋಲಿಸು, "base" = ನೀಚ/ದೀನ, "report" = ಕೀರ್ತಿ, "wise" in "in any wise" = ರೀತಿ, '
+                   '"let" = ಅಡ್ಡಿಮಾಡು, "quick" = ಜೀವವುಳ್ಳ, "meat" = ಆಹಾರ, "conversation" = ನಡತೆ',
+               grammar='"lit." -> "ಅಕ್ಷರಶಃ", "met." -> "ರೂಪಕ", "pass:" -> "ಕರ್ಮಣಿ:", "mid:" -> "ಮಧ್ಯಮ:", "trans:" -> "ಸಕರ್ಮಕ:", '
+                       '"intrans:" -> "ಅಕರ್ಮಕ:", "plur:" -> "ಬಹುವಚನ:", "subst." -> "ನಾಮಪದ", "acc." -> "ದ್ವಿತೀಯಾ", "gen." -> "ಷಷ್ಠೀ", '
+                       '"dat." -> "ಚತುರ್ಥೀ", "adv." -> "ಕ್ರಿಯಾವಿಶೇಷಣ", "aor." -> "ಅಯೋರಿಸ್ಟ್", "neut." -> "ನಪುಂಸಕ", "fut." -> "ಭವಿಷ್ಯತ್"',
+               first_person='"I loose" -> "ಬಿಚ್ಚುತ್ತೇನೆ", "I am led astray" -> "ದಾರಿತಪ್ಪಿಸಲ್ಪಡುತ್ತೇನೆ", "I put to death" -> "ಕೊಲ್ಲುತ್ತೇನೆ"',
+               terms='"a primitive root" -> "ಮೂಲ ಧಾತು", "from" -> "ಇದರಿಂದ", "compare" -> "ಹೋಲಿಸಿ", "by implication" -> "ಸೂಚ್ಯವಾಗಿ", '
+                     '"figuratively" -> "ಸಾಂಕೇತಿಕವಾಗಿ", "literally" -> "ಅಕ್ಷರಶಃ", "properly" -> "ಮೂಲತಃ"',
+               extra='- Kannada verbs: for an English gloss starting with "I" write only the Kannada verb with the first person '
+                     'singular ending (-ತ್ತೇನೆ, -ಉತ್ತೇನೆ); do not add a separate word for "I" (never ನಾನು, ನನ್ನ or ನಿನ್ನದು). '
+                     'Example: "I hate, love less" -> "ದ್ವೇಷಿಸುತ್ತೇನೆ, ಕಡಿಮೆ ಪ್ರೀತಿಸುತ್ತೇನೆ".\n'
+                     '- Keep every English synonym as a separate, different Kannada word where Kannada has one '
+                     '(e.g. "I have, hold, possess" -> "ಹೊಂದಿದ್ದೇನೆ, ಹಿಡಿದಿದ್ದೇನೆ, ಸ್ವಾಧೀನಪಡಿಸಿಕೊಂಡಿದ್ದೇನೆ"); never repeat the same word.\n'
+                     '- "from \\"H24\\"" -> "\\"H24\\" ಇದರಿಂದ"; "a primitive root" -> "ಮೂಲ ಧಾತು". Do not transliterate English words '
+                     '(e.g. "hook" -> "ಕೊಕ್ಕೆ", not ಹುಕ್).'),
     'ru': dict(name='Russian (ru)', short='Russian', meaning='Значение:', usage='Употребление:', source='Происхождение:',
                bible='Russian Synodal Bible',
                names='Jerusalem -> Иерусалим, Moses -> Моисей, Joppa -> Иоппия',
@@ -108,7 +126,10 @@ LANGS = {
 
 
 def system_prompt(lang):
-    return SYSTEM_PROMPT if lang == 'es-419' else OTHER_PROMPT.format(**LANGS[lang])
+    if lang == 'es-419':
+        return SYSTEM_PROMPT
+    # 'extra': language-only rules added after the shared ones (kn)
+    return OTHER_PROMPT.format(**LANGS[lang]) + ('\n' + LANGS[lang]['extra'] if LANGS[lang].get('extra') else '')
 
 
 def post(payload, timeout=1800):

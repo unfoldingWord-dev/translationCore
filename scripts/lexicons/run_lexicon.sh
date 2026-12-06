@@ -1,6 +1,6 @@
 #!/bin/bash
 # Translate the Greek (ugl) and Hebrew (uhl) lexicons into one gateway language. See README.md.
-# usage: scripts/lexicons/run_lexicon.sh <lang>      (es-419, ar, fa, id, ru)
+# usage: scripts/lexicons/run_lexicon.sh <lang>      (es-419, ar, fa, id, kn, ru)
 # Resumable: entries already translated are skipped, so rerun it after an interruption.
 set -u
 lang=${1:?usage: run_lexicon.sh <lang>}
