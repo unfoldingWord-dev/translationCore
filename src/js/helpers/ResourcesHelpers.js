@@ -1221,9 +1221,10 @@ function copyMissingSubfolders(source, destination, languageId) {
 
   sourceSubFolders.forEach((lexicon) => {
     let lexiconMissing = !destinationSubFolders.includes(lexicon);
+    let latestVersion = null;
 
     if (!lexiconMissing) { // if we have lexicon, make sure we have the latest version installed
-      const latestVersion = ResourceAPI.getLatestVersion(path.join(source, lexicon), DEFAULT_OWNER);
+      latestVersion = ResourceAPI.getLatestVersion(path.join(source, lexicon), DEFAULT_OWNER);
 
       if (latestVersion) {
         const destinationVersionPath = path.join(destination, lexicon, path.basename(latestVersion));
@@ -1236,8 +1237,41 @@ function copyMissingSubfolders(source, destination, languageId) {
       const destinationPath = path.join(destination, lexicon);
       fs.copySync(sourcePath, destinationPath);
       LogHighlighted(`  Copied ${languageId} lexicon from static lexicons to user resources path.`);
+    } else if (latestVersion) {
+      const destinationVersionPath = path.join(destination, lexicon, path.basename(latestVersion));
+      copyLexiconConfig(latestVersion, destinationVersionPath, languageId, lexicon);
     }
   });
+}
+
+/**
+ * copies the bundled lexicon config.json (display settings such as font and fontSize) into an installed lexicon
+ *  version if it is missing there or differs, since that version may have been installed before the config was added.
+ * @param {String} sourceVersionPath - bundled lexicon version folder
+ * @param {String} destinationVersionPath - installed lexicon version folder
+ * @param {String} languageId
+ * @param {String} lexicon - lexicon id, e.g. ugl or uhl
+ */
+export function copyLexiconConfig(sourceVersionPath, destinationVersionPath, languageId, lexicon) {
+  const sourceConfigPath = path.join(sourceVersionPath, 'config.json');
+
+  if (!fs.existsSync(sourceConfigPath) || !fs.existsSync(destinationVersionPath)) {
+    return;
+  }
+
+  const destinationConfigPath = path.join(destinationVersionPath, 'config.json');
+
+  try {
+    const sourceConfig = fs.readFileSync(sourceConfigPath, 'utf8');
+    const destinationConfig = fs.existsSync(destinationConfigPath) ? fs.readFileSync(destinationConfigPath, 'utf8') : null;
+
+    if (sourceConfig !== destinationConfig) {
+      fs.copySync(sourceConfigPath, destinationConfigPath);
+      LogHighlighted(`  Copied ${languageId} ${lexicon} lexicon config.json to user resources path.`);
+    }
+  } catch (e) {
+    console.error(`copyLexiconConfig() - could not copy ${sourceConfigPath} to ${destinationConfigPath}`, e);
+  }
 }
 
 /**
